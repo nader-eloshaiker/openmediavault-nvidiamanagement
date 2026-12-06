@@ -176,6 +176,95 @@ data:
             - name: _("Kernel message")
               prop: text
               flexGrow: 3
+      - type: datatable
+        label: _("Driver")
+        config:
+          hasSearchField: false
+          hasFooter: false
+          selectionType: none
+          limit: 0
+          sorters: []
+          stateId: 77618b8d-1457-4bd9-a3d1-01198af37487
+          store:
+            proxy:
+              service: NvidiaManagement
+              get:
+                method: getDriver
+          actions:
+            - type: button
+              text: _("Install driver")
+              icon: mdi:download
+              confirmationDialogConfig:
+                template: confirmation
+                title: _("Install the NVIDIA driver")
+                message: _("This adds NVIDIA's package source and installs NVIDIA's driver for GTX 16, RTX 20 and newer cards. NVIDIA's own tool checks your card first; if it is not supported, everything is undone. It takes several minutes and needs internet access. Restart the NAS afterwards. Continue?")
+              execute:
+                type: taskDialog
+                taskDialog:
+                  config:
+                    title: _("Installing the NVIDIA driver")
+                    startOnInit: true
+                    buttons:
+                      stop:
+                        hidden: true
+                    request:
+                      service: NvidiaManagement
+                      method: installDriver
+                  successUrl: /system/nvidiamanagement
+            - type: button
+              text: _("Remove driver")
+              icon: mdi:delete
+              confirmationDialogConfig:
+                template: confirmation-danger
+                title: _("Remove the NVIDIA driver")
+                message: _("This removes the NVIDIA driver and package source that this plugin installed. Programs and containers using the GPU stop working after the next restart. General tools such as dkms and kernel headers stay. Continue?")
+              execute:
+                type: taskDialog
+                taskDialog:
+                  config:
+                    title: _("Removing the NVIDIA driver")
+                    startOnInit: true
+                    buttons:
+                      stop:
+                        hidden: true
+                    request:
+                      service: NvidiaManagement
+                      method: removeDriver
+                  successUrl: /system/nvidiamanagement
+            - type: iconButton
+              icon: mdi:open-in-new
+              tooltip: _("NVIDIA's list of supported cards")
+              execute:
+                type: url
+                url: '/externalRedirect/{{ "https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus" | encodeuricomponent }}'
+          columns:
+            - name: _("Item")
+              prop: item
+              flexGrow: 1
+              sortable: false
+            - name: _("State")
+              prop: state
+              flexGrow: 1
+              sortable: false
+              cellTemplateName: chip
+              cellTemplateConfig:
+                map:
+                  ok:
+                    value: _("Good")
+                    class: omv-background-color-pair-success
+                  warning:
+                    value: _("Warning")
+                    class: omv-background-color-pair-warning
+                  error:
+                    value: _("Problem")
+                    class: omv-background-color-pair-error
+                  info:
+                    value: _("Information")
+                    class: omv-background-color-pair-gray
+            - name: _("Details")
+              prop: detail
+              flexGrow: 4
+              sortable: false
       - type: form
         label: _("Notifications")
         config:
