@@ -27,6 +27,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 {
 	const STATUS_FILE = "/run/nvidiamgmtd/status.json";
 	const STATUS_MAX_BYTES = 8388608;
+	const DRIVER_HELPER = "/usr/sbin/nvidiamgmt-driver";
 	const SETTINGS = ["enable", "interval", "tempmargin", "notifytemp",
 		"notifyxid", "notifydriver"];
 
@@ -46,6 +47,9 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		$this->registerMethod("getProcesses");
 		$this->registerMethod("getHealth");
 		$this->registerMethod("getEvents");
+		$this->registerMethod("getDriver");
+		$this->registerMethod("installDriver");
+		$this->registerMethod("removeDriver");
 	}
 
 	/**
@@ -485,6 +489,180 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 			];
 		}
 		return $rows;
+	}
+
+	/**
+	 * Driver tab: rows {item, state, detail}. Everything comes from
+	 * `nvidiamgmt-driver plan`, which only reads. The plugin makes no
+	 * judgement about the cards: it names them and links to NVIDIA's list,
+	 * and NVIDIA's own tool decides when the owner clicks Install.
+	 */
+	public function getDriver($params, $context)
+	{
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		$plan = $this->driverPlan();
+		$rows = [];
+		$add = function ($item, $state, $detail) use (&$rows) {
+			$rows[] = ["item" => $item, "state" => $state, "detail" => $detail];
+		};
+		foreach ($plan['cards'] ?? [] as $i => $card) {
+			$add(sprintf(gettext("Card %d"), $i + 1), "info",
+				sprintf(gettext("%s, hardware ID %s"),
+					(string)($card['name'] ?? ""), (string)($card['id'] ?? "")));
+		}
+		$add(gettext("Supported cards"), "info",
+			gettext("GTX 16, RTX 20 and newer. Click \"NVIDIA's list\" to look up your card's hardware ID. NVIDIA's own tool checks the card when you click Install driver; if it is not supported, the plugin undoes its changes."));
+		$status = $this->readStatus();
+		$loaded = $this->check($status, "driver_loaded");
+		$version = (($loaded['state'] ?? "") === "ok") ?
+			(string)($loaded['data']['version'] ?? "") : "";
+		$record = $plan['record'] ?? [];
+		switch ($plan['state'] ?? "") {
+		case "ours":
+			$add(gettext("Driver"), "ok", $version !== "" ?
+				sprintf(gettext("Installed by this plugin, version %s is running. OMV's Update Management keeps it up to date; restart the NAS after a driver update."), $version) :
+				gettext("Installed by this plugin. Restart the NAS to start using it: user menu (top right) > Reboot."));
+			break;
+		case "ours_incomplete":
+			$add(gettext("Driver"), "warning",
+				gettext("An install by this plugin did not finish. Click Remove driver to clean up, then try again."));
+			break;
+		case "other":
+			$add(gettext("Driver"), "info", $version !== "" ?
+				sprintf(gettext("Version %s, installed another way (by hand, NVIDIA's installer or NVIDIA's package source). This plugin leaves it alone."), $version) :
+				gettext("Installed another way (by hand, NVIDIA's installer or NVIDIA's package source). This plugin leaves it alone."));
+			break;
+		default:
+			$add(gettext("Driver"), "info", gettext("Not installed."));
+		}
+		foreach ($plan['kernels'] ?? [] as $kernel) {
+			$name = sprintf($kernel['running'] ? gettext("Kernel %s (running)") :
+				gettext("Kernel %s"), (string)($kernel['kernel'] ?? ""));
+			if (!empty($kernel['module'])) {
+				$add($name, "ok", gettext("The driver is built for this kernel."));
+			} else {
+				$add($name, "info", [
+					"installed" => gettext("No driver yet. The files to build it are installed."),
+					"available" => gettext("No driver yet. The files to build it will be installed with the driver."),
+					"missing" => gettext("No driver, and the files to build one are not available.")
+				][$kernel['headers'] ?? "missing"] ?? "");
+			}
+		}
+		if (in_array($plan['state'] ?? "", ["none"], TRUE)) {
+			$add(gettext("Install"), empty($plan['blockers']) ? "ok" : "error",
+				empty($plan['blockers']) ? gettext("Ready. Click Install driver.") :
+				gettext("Not possible yet. See below."));
+		}
+		foreach ($plan['blockers'] ?? [] as $blocker) {
+			if (in_array($blocker['id'] ?? "", ["installed", "other_driver"], TRUE)) {
+				continue;
+			}
+			$add(gettext("In the way"), "error", $this->driverText($blocker));
+		}
+		foreach ($plan['warnings'] ?? [] as $warning) {
+			$add(gettext("Note"), "warning", $this->driverText($warning));
+		}
+		return $rows;
+	}
+
+	/**
+	 * Install the driver as a background task (OMV's task dialog shows the
+	 * output). Refused before starting if anything is in the way.
+	 */
+	public function installDriver($params, $context)
+	{
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		\OMV\System\Apt::assertNotLocked();
+		$plan = $this->driverPlan();
+		if (!empty($plan['blockers'])) {
+			throw new \OMV\Exception("%s", implode(" ", array_map(
+				function ($blocker) {
+					return $this->driverText($blocker);
+				}, $plan['blockers'])));
+		}
+		return $this->driverTask("install");
+	}
+
+	/**
+	 * Remove a driver this plugin installed, as a background task.
+	 */
+	public function removeDriver($params, $context)
+	{
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		\OMV\System\Apt::assertNotLocked();
+		$plan = $this->driverPlan();
+		if (!in_array($plan['state'] ?? "", ["ours", "ours_incomplete"], TRUE)) {
+			throw new \OMV\Exception("%s", gettext("This plugin did not install the driver, so it does not remove it."));
+		}
+		return $this->driverTask("remove");
+	}
+
+	private function driverTask($action)
+	{
+		return $this->execBgProc(function ($bgStatusFilename, $bgOutputFilename) use ($action) {
+			$cmd = new \OMV\System\Process(array_map("escapeshellarg",
+				[self::DRIVER_HELPER, $action]));
+			$cmd->setRedirect2to1();
+			if (0 !== ($exitStatus = $this->exec($cmd, $output, $bgOutputFilename))) {
+				throw new \OMV\ExecException($cmd, $output, $exitStatus);
+			}
+			return $output;
+		});
+	}
+
+	/**
+	 * The helper's read-only plan as an array.
+	 */
+	private function driverPlan()
+	{
+		$cmd = new \OMV\System\Process(array_map("escapeshellarg",
+			[self::DRIVER_HELPER, "plan"]));
+		$cmd->setQuiet(TRUE);
+		$cmd->setRedirect2toFile("/dev/null");
+		$cmd->execute($output, $exitStatus);
+		$plan = json_decode(implode("\n", $output), TRUE);
+		if (!is_array($plan) || ($plan['version'] ?? 0) !== 1 ||
+				isset($plan['error'])) {
+			throw new \OMV\Exception(gettext("Could not check the driver: %s"),
+				is_array($plan) ? (string)($plan['error'] ?? "") :
+				gettext("no answer from the helper."));
+		}
+		return $plan;
+	}
+
+	/**
+	 * A blocker or warning from the plan, in words.
+	 */
+	private function driverText(array $item)
+	{
+		$data = $item['data'] ?? [];
+		switch ($item['id'] ?? "") {
+		case "other_driver":
+			return gettext("A driver is already installed another way. The plugin does not install over it.");
+		case "installed":
+			return gettext("The driver is already installed by this plugin.");
+		case "no_card":
+			return gettext("No NVIDIA card found.");
+		case "architecture":
+			return sprintf(gettext("Only for 64-bit PC systems (amd64); this NAS is %s."),
+				(string)($data['arch'] ?? "?"));
+		case "debian_release":
+			return gettext("Needs openmediavault 8 on Debian 13.");
+		case "secure_boot":
+			return gettext("Secure Boot is on. The driver would not load until its key is confirmed on the NAS's own screen and keyboard. Turn Secure Boot off in the firmware settings, or install the driver by hand.");
+		case "space":
+			return sprintf(gettext("Not enough free space on the system disk: %d MB free, %d MB needed."),
+				(int)($data['free_mb'] ?? 0), (int)($data['needed_mb'] ?? 0));
+		case "unapplied_changes":
+			return gettext("openmediavault has changes that are not applied yet. Apply or undo them first.");
+		case "headers_running":
+			return sprintf(gettext("The files to build the driver for the running kernel are not available (package %s). For the Proxmox kernel, its package source must be on."),
+				(string)($data['package'] ?? "?"));
+		case "headers_other":
+			return sprintf(gettext("Kernel %s: the files to build the driver are not available, so the GPU will not work if the NAS starts with that kernel. Consider removing that kernel."),
+				(string)($data['kernel'] ?? "?"));
+		}
+		return (string)($item['id'] ?? "");
 	}
 
 	/**
