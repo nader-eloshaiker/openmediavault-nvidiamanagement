@@ -1,0 +1,653 @@
+#!/usr/bin/python3
+#
+# This file is part of openmediavault-nvidiamanagement.
+#
+# openmediavault-nvidiamanagement is free software: you can redistribute it
+# and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or any later version.
+#
+# openmediavault-nvidiamanagement is distributed in the hope that it will be
+# useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with openmediavault-nvidiamanagement. If not, see
+# <http://www.gnu.org/licenses/>.
+"""nvidiamgmt-driver: installs NVIDIA's driver from NVIDIA's own package
+source, and removes it again. Root only; engined starts it.
+
+    nvidiamgmt-driver plan       what is there and what is in the way (JSON);
+                                 reads only
+    nvidiamgmt-driver install    add NVIDIA's source (cuda-keyring), let
+                                 NVIDIA's nvidia-driver-assistant check the
+                                 cards, install the headless driver
+    nvidiamgmt-driver remove     remove NVIDIA's packages that `install`
+                                 added
+
+The plugin makes no judgement about the cards: NVIDIA's tool decides. If
+anything fails or NVIDIA's tool does not recommend the open driver, install
+removes everything it added. After the install the driver is ordinary
+packages that OMV's normal updates keep current. The design is in
+docs/design.md, section 9.
+"""
+
+import fcntl
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+
+DAEMON = "/usr/sbin/nvidiamgmtd"
+REPOSITORY = ("https://developer.download.nvidia.com/compute/cuda/repos/"
+              "debian13/x86_64/")
+KEYRING = "cuda-keyring_1.1-1_all.deb"
+KEYRING_SHA256 = ("d0d4ef986a44400f9db33c600ef33a985175e7cc"
+                  "63d805a10e1839c7a1e78f5f")
+KEYRING_PACKAGE = "cuda-keyring"
+ASSISTANT = "nvidia-driver-assistant"
+# NVIDIA's compute-only install (driver installation guide, Debian).
+DRIVER = ["nvidia-driver-cuda", "nvidia-kernel-open-dkms"]
+LINK = "https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus"
+CODENAME = "trixie"
+ARCH = "amd64"
+MIN_FREE = 3 * 2 ** 30
+STATE_DIR = "var/lib/openmediavault-nvidiamanagement"
+RECORD = STATE_DIR + "/driver.json"
+CACHE_DIR = "var/cache/openmediavault-nvidiamanagement"
+LOCK = "run/lock/openmediavault-nvidiamanagement-driver.lock"
+BLACKLIST = "etc/modprobe.d/openmediavault-nvidiamanagement.conf"
+DIRTY = "var/lib/openmediavault/dirtymodules.json"
+NVIDIA_HOST = "developer.download.nvidia.com"
+# NVIDIA's own packages. `remove` takes only these away; general tools the
+# install brought (dkms, compilers, kernel headers) stay, because other
+# software may use them. A failed install removes everything it added.
+NVIDIA_OWN = re.compile(r"^(?:nvidia-|libnvidia-|libcuda|libnvcuvid|"
+                        r"libnvoptix|cuda-keyring$|firmware-nvidia-)")
+# Package names that mean an NVIDIA driver is (partly) installed.
+NVIDIA_PACKAGE = re.compile(r"^(?:nvidia-(?:driver|open|kernel|smi|tesla|"
+                            r"legacy|persistenced)|cuda-drivers|"
+                            r"cuda-keyring$|libnvidia-ml|libcuda1)")
+_PACKAGE = re.compile(r"[a-z0-9][a-z0-9+.-]{0,99}")
+_VERDICT = re.compile(r"install the (open|legacy) kernel module flavou?r")
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]+")
+APT_ENV = {"DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C.UTF-8",
+           "APT_LISTCHANGES_FRONTEND": "none"}
+APT_OPTIONS = ["-o", "DPkg::Lock::Timeout=300",
+               "-o", "Dpkg::Options::=--force-confdef",
+               "-o", "Dpkg::Options::=--force-confold"]
+
+
+class Failure(Exception):
+    """A step failed; the message is for the owner."""
+
+
+class Refused(Exception):
+    """NVIDIA's tool does not recommend the open driver."""
+
+
+def load_daemon(path=DAEMON):
+    """The monitor's own driver checks, so both agree."""
+    loader = importlib.machinery.SourceFileLoader("nvidiamgmtd", path)
+    spec = importlib.util.spec_from_loader("nvidiamgmtd", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def clean(text, limit=4000):
+    """Command output for the web UI: no control characters, not too long."""
+    text = _CONTROL.sub(" ", text or "")
+    return text[-limit:]
+
+
+class Runner:
+    """Runs commands with argv lists, never through a shell."""
+
+    def capture(self, argv, timeout=120):
+        try:
+            done = subprocess.run(argv, stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, timeout=timeout,
+                                  env=dict(os.environ, **APT_ENV))
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return 127, str(e)
+        return done.returncode, done.stdout.decode("utf-8", "replace")
+
+    def stream(self, argv, timeout=3600):
+        print("$ " + " ".join(argv), flush=True)
+        try:
+            done = subprocess.run(argv, stdin=subprocess.DEVNULL,
+                                  timeout=timeout,
+                                  env=dict(os.environ, **APT_ENV))
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(str(e), flush=True)
+            return 127
+        return done.returncode
+
+
+class System:
+    """The NAS as the helper sees it. Tests give a fake root and runner."""
+
+    def __init__(self, root="/", runner=None, kernel=None, daemon=None):
+        self.root = root
+        self.runner = runner or Runner()
+        self.kernel = kernel or os.uname().release
+        self.nv = daemon or load_daemon()
+
+    def path(self, relative):
+        return os.path.join(self.root, relative)
+
+    def read(self, relative, limit=1 << 20):
+        try:
+            with open(self.path(relative), "r", errors="replace") as f:
+                return f.read(limit)
+        except OSError:
+            return None
+
+    def free_bytes(self):
+        return shutil.disk_usage(self.root).free
+
+    # -- facts -------------------------------------------------------------
+
+    def cards(self):
+        """NVIDIA display devices, named from the PCI ID database."""
+        cards = []
+        base = self.path("sys/bus/pci/devices")
+        try:
+            slots = sorted(os.listdir(base))
+        except OSError:
+            return cards
+        for slot in slots:
+            vendor = (self.read(os.path.join(base, slot, "vendor")) or
+                      "").strip()
+            klass = (self.read(os.path.join(base, slot, "class")) or
+                     "").strip()
+            device = (self.read(os.path.join(base, slot, "device")) or
+                      "").strip()
+            if vendor != "0x10de" or not klass.startswith("0x03"):
+                continue
+            if not re.fullmatch(r"0x[0-9a-f]{4}", device):
+                continue
+            cards.append({"slot": self.nv.clean_text(slot, 20),
+                          "id": "10de:" + device[2:],
+                          "name": self.card_name(slot)})
+        return cards
+
+    def card_name(self, slot):
+        if not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]",
+                            slot):
+            return "NVIDIA card"
+        rc, out = self.runner.capture(["lspci", "-vmm", "-s", slot], 10)
+        fields = dict(line.split(":\t", 1) for line in out.splitlines()
+                      if ":\t" in line) if rc == 0 else {}
+        name = fields.get("Device", "").strip()
+        vendor = fields.get("Vendor", "").strip()
+        if not name:
+            return "NVIDIA card"
+        if vendor and not name.startswith(vendor.split()[0]):
+            name = "%s %s" % (vendor.split()[0], name)
+        return self.nv.clean_text(name, 100)
+
+    def packages(self):
+        """Installed (or half-installed) package names."""
+        rc, out = self.runner.capture(
+            ["dpkg-query", "-W", "-f=${Package}\t${db:Status-Abbrev}\n"], 60)
+        if rc != 0:
+            raise Failure("Could not read the list of installed packages.")
+        names = set()
+        for line in out.splitlines():
+            name, _, status = line.partition("\t")
+            if len(status) >= 2 and status[1] not in "nc":
+                names.add(name.split(":")[0])
+        return names
+
+    def nvidia_source(self):
+        """Whether any apt source points at NVIDIA's repository."""
+        files = [self.path("etc/apt/sources.list")]
+        directory = self.path("etc/apt/sources.list.d")
+        try:
+            files += [os.path.join(directory, n) for n in
+                      sorted(os.listdir(directory))
+                      if n.endswith((".list", ".sources"))]
+        except OSError:
+            pass
+        for name in files:
+            try:
+                with open(name, errors="replace") as f:
+                    for line in f:
+                        line = line.strip()
+                        if NVIDIA_HOST in line and not line.startswith("#"):
+                            return True
+            except OSError:
+                continue
+        return False
+
+    def runfile(self):
+        """A driver from NVIDIA's .run installer (no package owns it)."""
+        if os.path.exists(self.path("usr/bin/nvidia-uninstall")):
+            return True
+        if os.path.exists(self.path("usr/bin/nvidia-smi")):
+            rc, _ = self.runner.capture(
+                ["dpkg-query", "-S", "/usr/bin/nvidia-smi"], 30)
+            return rc != 0
+        return False
+
+    def candidates(self, names):
+        """Which of `names` apt can install (or has installed)."""
+        names = [n for n in names if _PACKAGE.fullmatch(n)]
+        if not names:
+            return set()
+        rc, out = self.runner.capture(["apt-cache", "policy"] + names, 60)
+        found, current = set(), None
+        for line in out.splitlines():
+            if line and not line.startswith(" ") and line.endswith(":"):
+                current = line[:-1]
+            elif current and line.strip().startswith("Candidate:"):
+                if line.split(":", 1)[1].strip() != "(none)":
+                    found.add(current)
+        return found
+
+    def record(self):
+        try:
+            with open(self.path(RECORD)) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    def save_record(self, data):
+        directory = self.path(STATE_DIR)
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        os.chmod(directory, 0o700)
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix=".driver.")
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(data, f, indent=1, sort_keys=True)
+            os.replace(tmp, self.path(RECORD))
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+
+    def drop_record(self):
+        try:
+            os.unlink(self.path(RECORD))
+        except FileNotFoundError:
+            pass
+
+
+def headers_package(kernel):
+    return ("proxmox-headers-" if kernel.endswith("-pve") else
+            "linux-headers-") + kernel
+
+
+def headers_meta(kernel):
+    return ("proxmox-default-headers" if kernel.endswith("-pve") else
+            "linux-headers-" + ARCH)
+
+
+def plan(system):
+    """What is installed, the cards, and anything in the way. Reads only."""
+    nv = system.nv
+    record = system.record()
+    installed = system.packages()
+    ours = record is not None
+    others = sorted(p for p in installed if NVIDIA_PACKAGE.match(p))
+    if ours:
+        state = "ours" if record.get("complete") else "ours_incomplete"
+    elif others or system.nvidia_source() or system.runfile():
+        state = "other"
+    else:
+        state = "none"
+
+    kernels = []
+    names = nv.installed_kernels(system.root)
+    if system.kernel not in names:
+        names.append(system.kernel)
+    wanted = [headers_package(k) for k in names] + [headers_meta(system.kernel)]
+    available = system.candidates([p for p in wanted if p not in installed])
+    for kernel in sorted(names):
+        package = headers_package(kernel)
+        if package in installed or os.path.isdir(
+                system.path(os.path.join("lib/modules", kernel, "build"))):
+            headers = "installed"
+        elif package in available:
+            headers = "available"
+        else:
+            headers = "missing"
+        kernels.append({"kernel": nv.clean_text(kernel, 100),
+                        "running": kernel == system.kernel,
+                        "headers": headers,
+                        "module": nv.has_nvidia_module(system.root, kernel)})
+
+    blockers, warnings = [], []
+    cards = system.cards()
+    os_release = system.read("etc/os-release") or ""
+    codename = re.search(r"^VERSION_CODENAME=\"?([a-z]+)", os_release, re.M)
+    rc, arch = system.runner.capture(["dpkg", "--print-architecture"], 10)
+    secure = nv.secure_boot(system.root)
+    free = system.free_bytes()
+    try:
+        dirty = json.loads(system.read(DIRTY) or "[]")
+    except ValueError:
+        dirty = []
+    if state == "other":
+        blockers.append({"id": "other_driver",
+                         "data": {"packages": others[:20],
+                                  "source": system.nvidia_source(),
+                                  "runfile": system.runfile()}})
+    if ours:
+        blockers.append({"id": "installed", "data": {}})
+    if not cards:
+        blockers.append({"id": "no_card", "data": {}})
+    if rc != 0 or arch.strip() != ARCH:
+        blockers.append({"id": "architecture",
+                         "data": {"arch": nv.clean_text(arch.strip(), 20)}})
+    if not codename or codename.group(1) != CODENAME:
+        blockers.append({"id": "debian_release",
+                         "data": {"codename": codename.group(1)
+                                  if codename else None}})
+    if secure:
+        blockers.append({"id": "secure_boot", "data": {}})
+    if free < MIN_FREE:
+        blockers.append({"id": "space",
+                         "data": {"free_mb": free // 2 ** 20,
+                                  "needed_mb": MIN_FREE // 2 ** 20}})
+    if isinstance(dirty, list) and dirty:
+        blockers.append({"id": "unapplied_changes", "data": {}})
+    for k in kernels:
+        if k["headers"] == "missing":
+            if k["running"]:
+                blockers.append({"id": "headers_running",
+                                 "data": {"kernel": k["kernel"],
+                                          "package": headers_package(
+                                              k["kernel"])}})
+            else:
+                warnings.append({"id": "headers_other",
+                                 "data": {"kernel": k["kernel"],
+                                          "package": headers_package(
+                                              k["kernel"])}})
+    return {"version": 1, "state": state, "cards": cards, "link": LINK,
+            "kernels": kernels, "secure_boot": secure,
+            "free_mb": free // 2 ** 20, "blockers": blockers,
+            "warnings": warnings,
+            "record": {"started": record.get("started"),
+                       "finished": record.get("finished"),
+                       "packages": record.get("packages", [])}
+            if ours else None}
+
+
+def verdict(rc, output):
+    """NVIDIA's tool's recommendation: "open", "legacy" or None."""
+    found = _VERDICT.search(output or "")
+    if rc != 0 or not found:
+        return None
+    return found.group(1)
+
+
+def removal_guard(output, allowed):
+    """Packages `apt-get -s purge` would remove beyond `allowed`."""
+    extra = []
+    for line in (output or "").splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0] in ("Remv", "Purg"):
+            if parts[1] not in allowed:
+                extra.append(parts[1])
+    return sorted(set(extra))
+
+
+def say(text):
+    print(text, flush=True)
+
+
+class Installer:
+    def __init__(self, system):
+        self.system = system
+        self.runner = system.runner
+        self.record = None
+        self.before = set()
+
+    def apt(self, *args):
+        return ["apt-get", "-y"] + APT_OPTIONS + list(args)
+
+    def must(self, argv, what):
+        if self.runner.stream(argv) != 0:
+            raise Failure(what)
+
+    def note_packages(self):
+        """Remember every package that was not there before the install."""
+        now = self.system.packages()
+        self.record["packages"] = sorted(now - self.before)
+        self.system.save_record(self.record)
+
+    def download_keyring(self, directory):
+        target = os.path.join(directory, KEYRING)
+        # apt's own downloader: it uses OMV's apt proxy settings and checks
+        # the hash. It drops to the _apt user, which needs the directory.
+        try:
+            os.chown(directory, pwd.getpwnam("_apt").pw_uid, 0)
+        except (KeyError, OSError):
+            pass
+        self.must(["/usr/lib/apt/apt-helper", "download-file",
+                   REPOSITORY + KEYRING, target, "SHA256:" + KEYRING_SHA256],
+                  "Could not download NVIDIA's package source key from "
+                  "NVIDIA's server, or it did not match the expected file.")
+        digest = hashlib.sha256()
+        with open(target, "rb") as f:
+            for block in iter(lambda: f.read(65536), b""):
+                digest.update(block)
+        if digest.hexdigest() != KEYRING_SHA256:
+            raise Failure("NVIDIA's package source key did not match the "
+                          "expected file. Nothing was installed.")
+        return target
+
+    def run(self):
+        system = self.system
+        found = plan(system)
+        if found["blockers"]:
+            say("The install cannot start: %s." % ", ".join(
+                b["id"] for b in found["blockers"]))
+            return 2
+        self.before = system.packages()
+        self.record = {"version": 1, "complete": False,
+                       "started": int(time.time()), "packages": [],
+                       "files": []}
+        system.save_record(self.record)
+        # The download directory is private (0700) but handed to apt's _apt
+        # user; its parent only lets users pass through (0711).
+        cache = system.path(CACHE_DIR)
+        os.makedirs(cache, mode=0o711, exist_ok=True)
+        os.chmod(cache, 0o711)
+        work = tempfile.mkdtemp(dir=cache)
+        try:
+            say("== Adding NVIDIA's package source (cuda-keyring)")
+            deb = self.download_keyring(work)
+            self.must(["dpkg", "-i", deb],
+                      "Could not install NVIDIA's package source key.")
+            self.note_packages()
+            self.must(self.apt("update"),
+                      "Could not read the package lists. Check the NAS's "
+                      "internet connection.")
+
+            say("== Asking NVIDIA's tool which driver the cards need")
+            self.must(self.apt("install", ASSISTANT),
+                      "Could not install NVIDIA's driver assistant.")
+            self.note_packages()
+            rc, out = self.runner.capture([ASSISTANT], 300)
+            say(clean(out))
+            if verdict(rc, out) != "open":
+                raise Refused(clean(out, 2000))
+
+            say("== Installing the driver")
+            wanted = list(DRIVER)
+            for k in found["kernels"]:
+                if k["headers"] == "available":
+                    wanted.append(headers_package(k["kernel"]))
+            meta = headers_meta(system.kernel)
+            if meta not in self.before and system.candidates([meta]):
+                wanted.append(meta)
+            self.must(self.apt("install", *wanted),
+                      "The driver packages did not install.")
+            self.note_packages()
+
+            if not self.nvidiafb_blacklisted():
+                say("== Keeping the old nvidiafb driver from loading")
+                path = system.path(BLACKLIST)
+                os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
+                with open(path, "w") as f:
+                    f.write("# Added by openmediavault-nvidiamanagement: "
+                            "nvidiafb fights the NVIDIA driver.\n"
+                            "blacklist nvidiafb\n")
+                os.chmod(path, 0o644)
+                self.record["files"].append("/" + BLACKLIST)
+                system.save_record(self.record)
+            self.must(["update-initramfs", "-u", "-k", "all"],
+                      "Could not update the boot files (initramfs).")
+
+            say("== Checking the driver was built for every kernel")
+            missing = [k for k in system.nv.installed_kernels(system.root)
+                       if k != system.kernel and
+                       not system.nv.has_nvidia_module(system.root, k)]
+            if not system.nv.has_nvidia_module(system.root, system.kernel):
+                raise Failure("The driver was not built for the running "
+                              "kernel %s." % system.kernel)
+            for k in missing:
+                say("Warning: no driver for kernel %s. The GPU will not work "
+                    "if the NAS starts with that kernel." % k)
+            self.record["complete"] = True
+            self.record["finished"] = int(time.time())
+            system.save_record(self.record)
+            say("== Done. Restart the NAS to start using the driver.")
+            return 0
+        except Refused:
+            say("NVIDIA's tool does not recommend the open driver for this "
+                "card, so the plugin cannot install it. Undoing the changes.")
+            self.undo()
+            return 3
+        except (Failure, OSError) as e:
+            say("Error: %s Undoing the changes." % e)
+            self.undo()
+            return 1
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def nvidiafb_blacklisted(self):
+        for directory in ("etc/modprobe.d", "usr/lib/modprobe.d",
+                          "lib/modprobe.d"):
+            try:
+                names = os.listdir(self.system.path(directory))
+            except OSError:
+                continue
+            for name in names:
+                text = self.system.read(os.path.join(directory, name)) or ""
+                if re.search(r"^\s*blacklist\s+nvidiafb\b", text, re.M):
+                    return True
+        return False
+
+    def undo(self):
+        """After a failed install: remove everything it added."""
+        try:
+            self.note_packages()
+        except Failure:
+            pass
+        if remove_recorded(self.system, self.record, keep=False) == 0:
+            say("The NAS is as it was before the install.")
+        else:
+            say("Some of the changes could not be undone; see above. The "
+                "Driver tab shows what is left.")
+
+
+def remove_recorded(system, record, keep=True):
+    """Remove the packages and files in `record`. With keep, only NVIDIA's
+    own packages go; general tools (dkms, compilers, headers) stay."""
+    runner = system.runner
+    installed = system.packages()
+    packages = [p for p in record.get("packages", [])
+                if p in installed and _PACKAGE.fullmatch(p) and
+                (not keep or NVIDIA_OWN.match(p))]
+    if packages:
+        rc, out = runner.capture(["apt-get", "-s", "purge"] + packages, 300)
+        extra = removal_guard(out, set(packages))
+        if rc != 0 or extra:
+            say("Stopped: removing the driver would also remove other "
+                "software: %s. Nothing was removed." %
+                (", ".join(extra) or "apt could not plan the removal"))
+            return 1
+        say("== Removing the driver packages")
+        if runner.stream(["apt-get", "-y"] + APT_OPTIONS +
+                         ["purge"] + packages) != 0:
+            say("Error: the packages could not be removed.")
+            return 1
+    files = [n for n in record.get("files", []) if n == "/" + BLACKLIST]
+    for name in files:
+        try:
+            os.unlink(system.path(BLACKLIST))
+        except FileNotFoundError:
+            pass
+    if packages or files:
+        runner.stream(["update-initramfs", "-u", "-k", "all"])
+    runner.stream(["apt-get"] + APT_OPTIONS + ["update"])
+    system.drop_record()
+    return 0
+
+
+def remove(system):
+    record = system.record()
+    if record is None:
+        say("This plugin did not install the driver, so it does not remove "
+            "it.")
+        return 2
+    rc = remove_recorded(system, record, keep=True)
+    if rc == 0:
+        say("== Done. Restart the NAS to finish removing the driver.")
+    return rc
+
+
+def locked(function, system):
+    path = system.path(LOCK)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            say("Another driver install or removal is running.")
+            return 4
+        return function(system)
+
+
+def main(argv=None):
+    args = (argv if argv is not None else sys.argv[1:]) or ["plan"]
+    if args[0] not in ("plan", "install", "remove") or len(args) != 1:
+        print(__doc__, file=sys.stderr)
+        return 64
+    if os.geteuid() != 0:
+        print("nvidiamgmt-driver: must run as root", file=sys.stderr)
+        return 77
+    os.umask(0o022)
+    system = System()
+    if args[0] == "plan":
+        try:
+            print(json.dumps(plan(system)))
+        except Failure as e:
+            print(json.dumps({"version": 1, "error": str(e)}))
+            return 1
+        return 0
+    if args[0] == "install":
+        return locked(lambda s: Installer(s).run(), system)
+    return locked(remove, system)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

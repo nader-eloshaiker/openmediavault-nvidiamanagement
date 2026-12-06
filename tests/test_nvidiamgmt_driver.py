@@ -1,0 +1,465 @@
+"""Unit tests for nvidiamgmt-driver. No GPU, no root, no network: a fake
+root directory and a fake apt/dpkg that track installed packages.
+
+Run with: python3 -m unittest discover -s tests -v
+"""
+
+import fcntl
+import hashlib
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from contextlib import redirect_stdout
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SBIN = os.path.join(HERE, os.pardir, "usr", "sbin")
+
+sys.dont_write_bytecode = True
+
+
+def _load(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, path)
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+nv = _load("nvidiamgmtd", os.path.join(SBIN, "nvidiamgmtd"))
+drv = _load("nvidiamgmt_driver", os.path.join(SBIN, "nvidiamgmt-driver"))
+
+KERNEL = "6.12.48+deb13-amd64"
+OPEN = ("Detected GPUs:\n  NVIDIA GeForce GTX 1650 - (pci_id 0x1f82)\n\n"
+        "Detected system:\n  debian 13\n\n"
+        "Please copy and paste the following command to install the open "
+        "kernel module flavour:\n  sudo apt-get install -Vy nvidia-open\n")
+LEGACY = OPEN.replace("open kernel", "legacy kernel").replace(
+    "nvidia-open", "cuda-drivers")
+KEYRING_BYTES = b"fake cuda-keyring"
+BASE = {"bash", "python3", "pciutils"}
+DRIVER_DEPS = ["dkms", "gcc", "make", "libnvidia-encode1", "libnvcuvid1",
+               "firmware-nvidia-gsp", "nvidia-persistenced"]
+
+
+def verb(argv):
+    """The apt-get command word, skipping -y and -o pairs."""
+    rest = argv[1:]
+    while rest and rest[0].startswith("-"):
+        rest = rest[2:] if rest[0] == "-o" else rest[1:]
+    return rest[0], rest[1:]
+
+
+class FakeNas:
+    """A fake root tree plus a runner that acts like apt and dpkg."""
+
+    def __init__(self, root, installed=BASE):
+        self.root = root
+        self.installed = set(installed)
+        self.available = set()
+        self.calls = []
+        self.fail = set()
+        self.assistant = (0, OPEN)
+        self.purge_extra = []
+        self.keyring = KEYRING_BYTES
+        self.build_for = [KERNEL]
+
+    # -- fake tree ---------------------------------------------------------
+
+    def write(self, relative, text):
+        path = os.path.join(self.root, relative)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    def add_card(self, slot="0000:01:00.0", device="0x1f82",
+                 klass="0x030000", vendor="0x10de"):
+        base = "sys/bus/pci/devices/%s/" % slot
+        self.write(base + "vendor", vendor + "\n")
+        self.write(base + "class", klass + "\n")
+        self.write(base + "device", device + "\n")
+
+    def add_kernel(self, kernel, headers=True):
+        self.write("boot/vmlinuz-" + kernel, "")
+        self.write("lib/modules/%s/modules.dep" % kernel,
+                   "kernel/fs/ext4/ext4.ko.xz:\n")
+        if headers:
+            os.makedirs(os.path.join(self.root, "lib/modules", kernel,
+                                     "build"), exist_ok=True)
+
+    # -- runner ------------------------------------------------------------
+
+    def capture(self, argv, timeout=120):
+        self.calls.append(("capture", list(argv)))
+        cmd = argv[0]
+        if cmd == "dpkg-query" and argv[1] == "-W":
+            return 0, "".join("%s\tii \n" % p for p in sorted(self.installed))
+        if cmd == "dpkg-query" and argv[1] == "-S":
+            return 1, ""
+        if cmd == "lspci":
+            return 0, ("Slot:\t%s\nClass:\tVGA compatible controller\n"
+                       "Vendor:\tNVIDIA Corporation\n"
+                       "Device:\tTU117 [GeForce GTX 1650]\n" % argv[-1])
+        if cmd == "apt-cache":
+            return 0, "".join(
+                "%s:\n  Installed: (none)\n  Candidate: %s\n" %
+                (p, "1.0" if p in self.available else "(none)")
+                for p in argv[2:])
+        if cmd == "dpkg" and argv[1] == "--print-architecture":
+            return 0, "amd64\n"
+        if cmd == drv.ASSISTANT:
+            return self.assistant
+        if argv[:3] == ["apt-get", "-s", "purge"]:
+            return 0, "".join("Purg %s [1.0]\n" % p
+                              for p in argv[3:] + self.purge_extra)
+        raise AssertionError("unexpected capture %r" % argv)
+
+    def stream(self, argv, timeout=3600):
+        self.calls.append(("stream", list(argv)))
+        cmd = argv[0]
+        if cmd.endswith("apt-helper"):
+            if "download" in self.fail:
+                return 100
+            with open(argv[3], "wb") as f:
+                f.write(self.keyring)
+            return 0
+        if cmd == "dpkg" and argv[1] == "-i":
+            self.installed.add("cuda-keyring")
+            self.write("etc/apt/sources.list.d/cuda-debian13-x86_64.list",
+                       "deb [signed-by=x] https://developer.download.nvidia"
+                       ".com/compute/cuda/repos/debian13/x86_64/ /\n")
+            return 0
+        if cmd == "update-initramfs":
+            return 0
+        if cmd == "apt-get":
+            word, packages = verb(argv)
+            if word in self.fail:
+                return 100
+            if word == "update":
+                return 0
+            if word == "install":
+                if drv.ASSISTANT in packages:
+                    self.installed.update([drv.ASSISTANT, "python3-apt"])
+                if "nvidia-driver-cuda" in packages:
+                    if "driver" in self.fail:
+                        return 100
+                    self.installed.update(packages + DRIVER_DEPS)
+                    for kernel in self.build_for:
+                        self.write("lib/modules/%s/modules.dep" % kernel,
+                                   "updates/dkms/nvidia.ko.xz:\n")
+                else:
+                    self.installed.update(packages)
+                return 0
+            if word == "purge":
+                self.installed.difference_update(packages)
+                if "cuda-keyring" in packages:
+                    os.unlink(os.path.join(
+                        self.root,
+                        "etc/apt/sources.list.d/cuda-debian13-x86_64.list"))
+                return 0
+        raise AssertionError("unexpected stream %r" % argv)
+
+    def streamed(self, first):
+        return [c[1] for c in self.calls
+                if c[0] == "stream" and c[1][0] == first]
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.nas = FakeNas(self.root)
+        self.nas.write("etc/os-release",
+                       'ID=debian\nVERSION_CODENAME=trixie\n')
+        self.nas.add_card()
+        self.nas.add_kernel(KERNEL)
+        self.system = drv.System(self.root, self.nas, KERNEL, nv)
+        self.system.free_bytes = lambda: 50 * 2 ** 30
+        self.sha = drv.KEYRING_SHA256
+        drv.KEYRING_SHA256 = hashlib.sha256(KEYRING_BYTES).hexdigest()
+        self.addCleanup(setattr, drv, "KEYRING_SHA256", self.sha)
+
+    def plan(self):
+        return drv.plan(self.system)
+
+    def ids(self, items):
+        return [i["id"] for i in items]
+
+    def quiet(self, function, *args):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            rc = function(*args)
+        return rc, out.getvalue()
+
+
+class Plan(Base):
+    def test_clean_system(self):
+        p = self.plan()
+        self.assertEqual(p["state"], "none")
+        self.assertEqual(p["blockers"], [])
+        self.assertEqual(p["cards"], [{"slot": "0000:01:00.0",
+                                       "id": "10de:1f82",
+                                       "name": "NVIDIA TU117 [GeForce GTX 1650]"}])
+        self.assertEqual(p["link"], drv.LINK)
+        self.assertEqual(p["kernels"][0]["headers"], "installed")
+        self.assertFalse(p["kernels"][0]["module"])
+        json.dumps(p)
+
+    def test_only_nvidia_display_devices(self):
+        self.nas.add_card("0000:01:00.1", "0x10fa", klass="0x040300")
+        self.nas.add_card("0000:02:00.0", "0x1234", vendor="0x8086")
+        self.assertEqual(len(self.plan()["cards"]), 1)
+
+    def test_no_card(self):
+        shutil.rmtree(os.path.join(self.root, "sys"))
+        self.assertIn("no_card", self.ids(self.plan()["blockers"]))
+
+    def test_other_driver_package(self):
+        self.nas.installed.add("nvidia-driver-cuda")
+        p = self.plan()
+        self.assertEqual(p["state"], "other")
+        self.assertEqual(self.ids(p["blockers"]), ["other_driver"])
+
+    def test_nvidia_source_without_packages(self):
+        self.nas.write("etc/apt/sources.list.d/cuda.list",
+                       "deb https://developer.download.nvidia.com/x /\n")
+        self.assertEqual(self.plan()["state"], "other")
+
+    def test_commented_source_is_ignored(self):
+        self.nas.write("etc/apt/sources.list.d/cuda.list",
+                       "# deb https://developer.download.nvidia.com/x /\n")
+        self.assertEqual(self.plan()["state"], "none")
+
+    def test_runfile_driver(self):
+        self.nas.write("usr/bin/nvidia-uninstall", "")
+        self.assertEqual(self.plan()["state"], "other")
+
+    def test_blockers(self):
+        self.nas.write("etc/os-release", "VERSION_CODENAME=bookworm\n")
+        self.nas.write(nv.SECURE_BOOT_VAR, "\x06\x00\x00\x00\x01")
+        self.nas.write("var/lib/openmediavault/dirtymodules.json",
+                       '["nvidiamanagement"]')
+        self.system.free_bytes = lambda: 2 ** 30
+        self.assertEqual(sorted(self.ids(self.plan()["blockers"])),
+                         ["debian_release", "secure_boot", "space",
+                          "unapplied_changes"])
+
+    def test_headers(self):
+        pve = "7.0.14-31-pve"
+        old = "6.12.30+deb13-amd64"
+        self.nas.add_kernel(pve, headers=False)
+        self.nas.add_kernel(old, headers=False)
+        self.nas.available = {"proxmox-headers-" + pve}
+        self.system.kernel = pve
+        p = self.plan()
+        kernels = {k["kernel"]: k for k in p["kernels"]}
+        self.assertEqual(kernels[pve]["headers"], "available")
+        self.assertTrue(kernels[pve]["running"])
+        self.assertEqual(kernels[old]["headers"], "missing")
+        self.assertEqual(p["blockers"], [])
+        self.assertEqual(self.ids(p["warnings"]), ["headers_other"])
+        self.nas.available = set()
+        self.assertEqual(self.ids(self.plan()["blockers"]),
+                         ["headers_running"])
+
+    def test_headers_names(self):
+        self.assertEqual(drv.headers_package("7.0.14-31-pve"),
+                         "proxmox-headers-7.0.14-31-pve")
+        self.assertEqual(drv.headers_meta("7.0.14-31-pve"),
+                         "proxmox-default-headers")
+        self.assertEqual(drv.headers_package(KERNEL), "linux-headers-" + KERNEL)
+        self.assertEqual(drv.headers_meta(KERNEL), "linux-headers-amd64")
+
+
+class Parsing(unittest.TestCase):
+    def test_verdict(self):
+        self.assertEqual(drv.verdict(0, OPEN), "open")
+        self.assertEqual(drv.verdict(0, LEGACY), "legacy")
+        self.assertIsNone(drv.verdict(1, OPEN))
+        self.assertIsNone(drv.verdict(0, "Error: Failed to find a suitable "
+                                         "driver"))
+
+    def test_removal_guard(self):
+        out = ("Purg nvidia-driver-cuda [620]\nPurg cuda-keyring [1.1-1]\n"
+               "Remv jellyfin-ffmpeg [7]\nInst x\n")
+        self.assertEqual(drv.removal_guard(out, {"nvidia-driver-cuda",
+                                                 "cuda-keyring"}),
+                         ["jellyfin-ffmpeg"])
+
+    def test_clean(self):
+        self.assertEqual(drv.clean("a\x1b[1mb\nc"), "a [1mb\nc")
+        self.assertEqual(len(drv.clean("x" * 9000)), 4000)
+
+
+class Install(Base):
+    def install(self):
+        return self.quiet(drv.Installer(self.system).run)
+
+    def test_install(self):
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        record = self.system.record()
+        self.assertTrue(record["complete"])
+        self.assertIn("nvidia-driver-cuda", record["packages"])
+        self.assertIn("cuda-keyring", record["packages"])
+        self.assertIn(drv.ASSISTANT, record["packages"])
+        self.assertNotIn("bash", record["packages"])
+        self.assertEqual(record["files"], ["/" + drv.BLACKLIST])
+        with open(os.path.join(self.root, drv.BLACKLIST)) as f:
+            self.assertIn("blacklist nvidiafb", f.read())
+        self.assertEqual(self.plan()["state"], "ours")
+        self.assertIn("installed", self.ids(self.plan()["blockers"]))
+        self.assertIn("Restart the NAS", out)
+        # The download went to a private directory that is gone afterwards.
+        self.assertEqual(os.listdir(os.path.join(self.root, drv.CACHE_DIR)),
+                         [])
+        mode = os.stat(os.path.join(self.root, drv.STATE_DIR)).st_mode
+        self.assertEqual(mode & 0o777, 0o700)
+
+    def test_existing_nvidiafb_blacklist(self):
+        self.nas.write("etc/modprobe.d/local.conf", "blacklist nvidiafb\n")
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.system.record()["files"], [])
+
+    def test_headers_installed_for_other_kernels(self):
+        pve = "7.0.14-31-pve"
+        self.nas.add_kernel(pve, headers=False)
+        self.nas.available = {"proxmox-headers-" + pve,
+                              "linux-headers-amd64"}
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        installs = [verb(c)[1] for c in self.nas.streamed("apt-get")
+                    if verb(c)[0] == "install"]
+        self.assertIn("proxmox-headers-" + pve, installs[-1])
+        self.assertIn("linux-headers-amd64", installs[-1])
+        self.assertIn("no driver for kernel " + pve, out)
+
+    def test_blocked(self):
+        self.nas.installed.add("nvidia-open")
+        rc, out = self.install()
+        self.assertEqual(rc, 2)
+        self.assertIn("other_driver", out)
+        self.assertEqual(self.nas.streamed("apt-get"), [])
+        self.assertIsNone(self.system.record())
+
+    def test_nvidia_says_legacy(self):
+        self.nas.assistant = (0, LEGACY)
+        rc, out = self.install()
+        self.assertEqual(rc, 3, out)
+        self.assertIn("does not recommend the open driver", out)
+        self.assertIn("legacy kernel module flavour", out)
+        self.assertEqual(self.nas.installed, BASE)
+        self.assertIsNone(self.system.record())
+        self.assertEqual(self.plan()["state"], "none")
+        self.assertFalse(any(verb(c)[0] == "install" and
+                             "nvidia-driver-cuda" in c
+                             for c in self.nas.streamed("apt-get")))
+
+    def test_assistant_error(self):
+        self.nas.assistant = (1, "Error: Failed to find a suitable driver\n")
+        rc, _ = self.install()
+        self.assertEqual(rc, 3)
+        self.assertEqual(self.nas.installed, BASE)
+
+    def test_checksum_mismatch(self):
+        self.nas.keyring = b"something else"
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("did not match", out)
+        self.assertNotIn(["dpkg", "-i"], [c[:2] for c in
+                                          self.nas.streamed("dpkg")])
+        self.assertIsNone(self.system.record())
+
+    def test_download_fails(self):
+        self.nas.fail.add("download")
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("Could not download", out)
+        self.assertEqual(self.nas.installed, BASE)
+
+    def test_driver_install_fails(self):
+        self.nas.fail.add("driver")
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("did not install", out)
+        self.assertEqual(self.nas.installed, BASE)
+        self.assertIsNone(self.system.record())
+
+    def test_not_built_for_running_kernel(self):
+        self.nas.build_for = []
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("not built for the running kernel", out)
+        self.assertEqual(self.nas.installed, BASE)
+        self.assertFalse(os.path.exists(os.path.join(self.root,
+                                                     drv.BLACKLIST)))
+
+    def test_unexpected_file_error_is_undone(self):
+        self.nas.write("etc/modprobe.d", "a file where a directory belongs")
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("Undoing", out)
+        self.assertEqual(self.nas.installed, BASE)
+        self.assertIsNone(self.system.record())
+
+    def test_lock(self):
+        path = os.path.join(self.root, drv.LOCK)
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            rc, out = self.quiet(drv.locked, lambda s: 0, self.system)
+        self.assertEqual(rc, 4)
+        self.assertIn("Another", out)
+
+
+class Remove(Base):
+    def setUp(self):
+        super().setUp()
+        rc, out = self.quiet(drv.Installer(self.system).run)
+        self.assertEqual(rc, 0, out)
+
+    def test_remove_keeps_general_tools(self):
+        rc, out = self.quiet(drv.remove, self.system)
+        self.assertEqual(rc, 0, out)
+        for kept in ("dkms", "gcc", "make", "python3-apt"):
+            self.assertIn(kept, self.nas.installed)
+        for gone in ("nvidia-driver-cuda", "nvidia-kernel-open-dkms",
+                     "cuda-keyring", drv.ASSISTANT, "libnvidia-encode1",
+                     "libnvcuvid1", "firmware-nvidia-gsp"):
+            self.assertNotIn(gone, self.nas.installed)
+        self.assertFalse(os.path.exists(os.path.join(self.root,
+                                                     drv.BLACKLIST)))
+        self.assertIsNone(self.system.record())
+        self.assertEqual(self.plan()["state"], "none")
+
+    def test_remove_stops_if_other_software_would_go(self):
+        self.nas.purge_extra = ["jellyfin-ffmpeg"]
+        rc, out = self.quiet(drv.remove, self.system)
+        self.assertEqual(rc, 1)
+        self.assertIn("jellyfin-ffmpeg", out)
+        self.assertIn("nvidia-driver-cuda", self.nas.installed)
+        self.assertIsNotNone(self.system.record())
+
+    def test_remove_without_record(self):
+        self.system.drop_record()
+        rc, out = self.quiet(drv.remove, self.system)
+        self.assertEqual(rc, 2)
+        self.assertIn("did not install", out)
+
+
+class Main(unittest.TestCase):
+    def test_usage(self):
+        err = io.StringIO()
+        with unittest.mock.patch("sys.stderr", err):
+            self.assertEqual(drv.main(["bogus"]), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
