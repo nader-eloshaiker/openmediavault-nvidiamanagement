@@ -35,6 +35,10 @@ case "$1" in
         # The daemon's DynamicUser state lives under /var/lib/private.
         rm -rf /etc/nvidiamgmtd /var/lib/private/nvidiamgmtd
         rm -rf /var/lib/nvidiamgmtd
+        # The driver helper's record and download area. A driver it
+        # installed stays: it is ordinary packages that OMV keeps updated.
+        rm -rf /var/lib/openmediavault-nvidiamanagement \
+            /var/cache/openmediavault-nvidiamanagement
     ;;
 
     remove)
