@@ -8,13 +8,14 @@ It works with any NVIDIA card the driver supports, in any box, not only QNAP mod
 
 ## What you get
 
-**System › NVIDIA GPU**, with six tabs:
+**System › NVIDIA GPU**, with seven tabs:
 
 - **Overview**: a bar for each reading, refreshed every few seconds: load, memory, temperature (as a share of the card's own limit), power (as a share of its power limit), video encoder and decoder, and fan. The temperature bar changes colour when a warning would be mailed.
 - **Details**: everything (with bars for the readings that have a level) about each card in plain words, refreshed every few seconds: load, memory, temperature and how far it is from the card's limit, power and its limits, clock speeds, PCIe link speed, video encoder and decoder use (NVENC and NVDEC), and why the card is not running at full speed (idle, power limit, too hot).
 - **Programs**: every program using a GPU, how much GPU memory it uses (as a bar), and the Docker, Podman or Kubernetes container it runs in, with its compose project.
 - **Health**: checks for the driver and kernel, each with what to do. Is the driver loaded? Does it match the installed version after an update? Is it built for the running kernel, and for every other installed kernel (so the GPU does not disappear after a reboot)? Is Secure Boot in the way? Is a conflicting driver loaded?
 - **GPU errors**: errors the driver reported since the last start (Xid errors), with what each one means.
+- **Driver**: your card's name and hardware ID, the installed driver, and (still in development) buttons to install NVIDIA's driver from NVIDIA's own package source, for GTX 16, RTX 20 and newer cards.
 - **Notifications**: what to mail you about.
 
 **Dashboard widgets**: the same bars as the Overview tab, the programs using the GPU, and gauges for load, memory and temperature.

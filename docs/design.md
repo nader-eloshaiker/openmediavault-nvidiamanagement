@@ -234,7 +234,7 @@ Navigation: **System › NVIDIA GPU** (`system.nvidiamanagement`, icon `mdi:expa
 | Notifications | form | interval, the three notification switches, temperature margin with the card's thresholds shown read-only, and a link to System › Notification. |
 | Settings | form | **phase 2** |
 | Containers | datatable + form | **phase 3** |
-| Driver | form + buttons | **phase 4**: the card, what is installed and from where, the recommended driver, anything in the way, and **Install driver**, **Remove driver** and **Reboot now** buttons (section 9) |
+| Driver | datatable + buttons | **phase 4**: each card's name and hardware ID, what is installed and from where, each kernel, anything in the way; **Install driver** and **Remove driver** buttons and a link to NVIDIA's list of supported cards (section 9) |
 
 Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not clash with nvidiastats):
 
@@ -297,9 +297,9 @@ The plugin package itself still ships no driver and downloads nothing when it is
    - a driver is already installed (any NVIDIA driver package, `cuda-keyring` or NVIDIA's repository already configured, or NVIDIA's `.run` installer: `nvidia-smi` or `nvidia-uninstall` exists with no package owning it);
    - apt or dpkg is busy, or OMV has unapplied changes;
    - not amd64;
-   - an installed kernel has no headers package available (for the Proxmox kernel this needs the Proxmox repository that OMV-Extras adds when it installs that kernel);
+   - the running kernel has no headers package available (for the Proxmox kernel this needs the Proxmox repository that OMV-Extras adds when it installs that kernel). Another installed kernel without headers is only a warning: Debian drops old kernels' headers from its mirrors, so refusing would block many systems; the Driver tab says the GPU will not work if the NAS starts with that kernel;
    - Secure Boot is on (below);
-   - not enough free space on the root file system (figure to measure).
+   - less than 3 GB free on the root file system (a first guess; measure on the first real install).
 3. **Show the plan and ask once.** A confirm dialog in plain words: which card, that it adds NVIDIA's package source, that NVIDIA's tool checks the card first and that nothing stays on the NAS if the card is not supported, that it takes several minutes, and that a restart is needed at the end.
 4. **Install as an OMV background task**, with its output in the task dialog, like OMV's own update dialog:
    - download `cuda-keyring_1.1-1_all.deb` from NVIDIA's documented address (`https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/`), check its SHA-256 against the value in the plugin's code, and install it. It installs NVIDIA's key (`/usr/share/keyrings/cuda-archive-keyring.gpg`) and the package source (`/etc/apt/sources.list.d/cuda-debian13-x86_64.list`, `signed-by` that key), and no apt pinning. It is in NVIDIA's repository itself, so NVIDIA keeps it up to date from then on. A checksum mismatch stops the install and changes nothing.
@@ -308,9 +308,11 @@ The plugin package itself still ships no driver and downloads nothing when it is
    - install the headers metapackage for the kernel flavour (`linux-headers-amd64` for Debian kernels, `proxmox-default-headers` for the Proxmox kernel) plus the exact headers for every installed kernel, so the driver is rebuilt for every future kernel;
    - NVIDIA's `nvidia-kernel-support` already blacklists `nouveau` (`/etc/modprobe.d/nvidia.conf`); the plugin adds a blacklist file for `nvidiafb` only (it was loaded on the test NAS despite NVIDIA's packages), then runs `update-initramfs -u`;
    - check that DKMS built the module for every installed kernel; if one is missing, say which and stop before suggesting a restart.
-5. **Restart when the owner says.** A "Reboot now" button that calls OMV's own reboot; never an automatic restart. After it, the Health tab confirms the driver is loaded and matches.
+5. **Restart when the owner says**, with OMV's own Reboot in the user menu (top right), which also waits for the NAS to come back; the plugin has no restart button of its own and never restarts by itself. After it, the Health tab confirms the driver is loaded and matches.
 
-**Remove driver** undoes only what the plugin did: it removes the packages it installed (recorded in `/var/lib/openmediavault-nvidiamanagement/driver.json`, `nvidia-driver-assistant` included), `cuda-keyring` (which takes NVIDIA's key and source with it) and its own blacklist file, runs `update-initramfs -u` and asks for a restart. It never removes a driver it did not install; for those the Driver tab only describes what is installed and where it came from.
+The task dialog for install and remove has no Stop button: stopping apt halfway can leave the package system broken. The helper runs on even if the browser is closed.
+
+**Remove driver** undoes only what the plugin did: it removes NVIDIA's packages that it installed (recorded in `/var/lib/openmediavault-nvidiamanagement/driver.json`, `nvidia-driver-assistant` included), `cuda-keyring` (which takes NVIDIA's key and source with it) and its own blacklist file, runs `update-initramfs -u` and asks for a restart. General tools the install brought (dkms, compilers, kernel headers) stay, because other software (ZFS, for example) may use them. Before removing anything it asks apt what would go (`apt-get -s purge`) and stops if that includes any other package. A failed install, in contrast, removes everything it added, general tools included, so the NAS is as it was. It never removes a driver it did not install; for those the Driver tab only describes what is installed and where it came from.
 
 **Removing the plugin** leaves the driver installed and working, with NVIDIA's package source in place, so it keeps getting updates through OMV like any other package. The plugin owns nothing that has to be cleaned up.
 
