@@ -224,21 +224,21 @@ All the "get" methods read `status.json` and treat it as stale after 3 intervals
 
 ## 7. Pages and widgets
 
-Navigation: **System › NVIDIA GPU** (`system.nvidiamanagement`, icon `mdi:expansion-card`), one tabs page like openmediavault-qnap's System page. Plain words throughout (house rule: no Linux knowledge needed in the UI).
+Navigation: **System › NVIDIA GPU** (`system.nvidiamanagement`, icon `mdi:expansion-card`), a navigation page with one page per item below (`/system/nvidiamanagement/overview` and so on), as OMV's own Storage section and the k8s plugin do. Not one tabs page: OMV draws every tab of a tabs page when it opens and keeps the hidden ones reloading, and a table that reloads while hidden measures its columns as zero wide. Switching to that tab then showed columns a few letters wide until its next reload. OMV's routed tabs would avoid it, but YAML routes cannot nest under a tabs page. Plain words throughout (house rule: no Linux knowledge needed in the UI).
 
-| Tab | Component | Content |
+| Page | Component | Content |
 |-|-|-|
 | Overview | datatable, reload 5 s | one bar per reading (from `getOverview`). OMV 8 has no page type that shows dashboard widgets, so bars in a datatable are the closest built-in way to a visual page. |
 | Details | datatable, reload 5 s | GPU, group, property, value; the value is a `shapeShifter` cell, so readings with a level (load, memory used, temperature, fan, power drawn, clock speeds, video engines) are bars and the rest plain text. Groups: Card, Driver, Load, Memory, Temperature, Power, Clocks, PCIe link, Video engines, Throttling. Throttle reasons in words ("Idle", "Power limit", "Too hot", "Thermal slowdown (hardware)"). |
 | Programs | datatable, reload 5 s | program, runs in (container, or "Host" with its service), compose project, GPU memory, GPU, PID |
-| Health | datatable, reload 5 s | the checks of 4.4, each with a coloured state and a one-line fix in plain words |
-| GPU errors | datatable, reload 5 s | recent Xid errors of this boot: time, GPU, number, kind, meaning, kernel message |
+| Health | datatable, reload 60 s | the checks of 4.4, each with a coloured state and a one-line fix in plain words |
+| GPU errors | datatable, reload 30 s | recent Xid errors of this boot: time, GPU, number, kind, meaning, kernel message |
 | Notifications | form | interval, the three notification switches, temperature margin with the card's thresholds shown read-only, and a link to System › Notification. |
 | Settings | form | **phase 2** |
 | Containers | datatable + form | **phase 3** |
 | Driver | form with a table + buttons | **phase 4**: a table of each card's name and hardware ID, what is installed and from where, each kernel, anything in the way, and one row for each button that says whether it can work now and why; **Install driver**, **Remove driver** and **Supported cards** (NVIDIA's list) buttons (section 9). A form, not a datatable page: OMV switches table buttons on or off only from the selected rows, while form buttons follow the loaded data (`enabledConstraint` on `caninstall` and `canremove` from `getDriver`). It reloads every 10 s (`getDriver` takes about 0.2 s) so the buttons follow an install or a remove; the server still refuses with the same rules. |
 
-Every table reloads at least every 10 s, for a reason beyond fresh data: OMV draws every tab of a tabs page when the page opens, and a table in a hidden tab measures its columns as zero wide. They stay a few pixels wide until the table reloads or the window is resized (seen on OMV 8.8). A reload measures them again. All tabs reload together on OMV's 5-second beat, so the Driver tab's buttons can stay greyed out for up to about 5 s after the page opens. OMV's routed tabs would avoid all this, but YAML routes cannot nest under a tabs page.
+The Driver page reloads every 10 s (`getDriver` takes about 0.2 s), so its buttons follow an install or a remove. Its buttons can stay greyed out for up to about 5 s after the page opens: OMV sends its requests on a 5-second beat.
 
 Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not clash with nvidiastats):
 

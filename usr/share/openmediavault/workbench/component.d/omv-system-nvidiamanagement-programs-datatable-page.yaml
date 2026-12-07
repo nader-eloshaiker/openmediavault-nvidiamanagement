@@ -1,0 +1,38 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-programs-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 5000
+    hasSearchField: true
+    hasFooter: false
+    selectionType: none
+    limit: 0
+    stateId: ee085a1d-ec60-4748-9dd6-432862b6a42e
+    store:
+      proxy:
+        service: NvidiaManagement
+        get:
+          method: getProcesses
+    columns:
+      - name: _("Program")
+        prop: program
+        flexGrow: 3
+      - name: _("Runs in")
+        prop: container
+        flexGrow: 2
+      - name: _("Compose project")
+        prop: project
+        flexGrow: 2
+      - name: _("GPU memory")
+        prop: memorybar
+        sortable: false
+        cellTemplateName: shapeShifter
+        flexGrow: 2
+      - name: _("GPU")
+        prop: gpu
+        flexGrow: 1
+      - name: _("Process ID")
+        prop: pid
+        flexGrow: 1

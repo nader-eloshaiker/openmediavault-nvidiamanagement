@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/system/nvidiamanagement/programs"
+  title: _("Programs")
+  component: omv-system-nvidiamanagement-programs-datatable-page

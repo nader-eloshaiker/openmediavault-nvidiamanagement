@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.notifications"
+  position: 70
+  text: _("Notifications")
+  icon: "mdi:bell-outline"
+  url: "/system/nvidiamanagement/notifications"

@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/system/nvidiamanagement/details"
+  title: _("Details")
+  component: omv-system-nvidiamanagement-details-datatable-page

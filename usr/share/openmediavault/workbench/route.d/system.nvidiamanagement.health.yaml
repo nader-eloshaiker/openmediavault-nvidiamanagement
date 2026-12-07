@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/system/nvidiamanagement/health"
+  title: _("Health")
+  component: omv-system-nvidiamanagement-health-datatable-page

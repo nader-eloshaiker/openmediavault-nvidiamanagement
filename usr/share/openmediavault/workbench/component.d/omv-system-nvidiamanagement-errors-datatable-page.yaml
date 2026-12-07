@@ -1,0 +1,37 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-errors-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 30000
+    hasSearchField: false
+    hasFooter: false
+    selectionType: none
+    limit: 0
+    stateId: 860963a8-4b64-410f-96d6-9fee888c4064
+    store:
+      proxy:
+        service: NvidiaManagement
+        get:
+          method: getEvents
+    columns:
+      - name: _("Time")
+        prop: time
+        flexGrow: 1
+        cellTemplateName: localeDateTime
+      - name: _("GPU")
+        prop: gpu
+        flexGrow: 1
+      - name: _("Xid")
+        prop: xid
+        flexGrow: 1
+      - name: _("Kind")
+        prop: severity
+        flexGrow: 1
+      - name: _("What it means")
+        prop: meaning
+        flexGrow: 3
+      - name: _("Kernel message")
+        prop: text
+        flexGrow: 3

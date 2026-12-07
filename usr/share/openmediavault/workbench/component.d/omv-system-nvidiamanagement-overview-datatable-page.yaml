@@ -1,0 +1,35 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-overview-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 5000
+    hasHeader: false
+    hasFooter: false
+    selectionType: none
+    limit: 0
+    sorters: []
+    stateId: 6a0e4c4b-3f7d-4b8e-9a51-2c7f0d1e8b36
+    store:
+      proxy:
+        service: NvidiaManagement
+        get:
+          method: getOverview
+    columns:
+      - name: _("GPU")
+        prop: gpu
+        sortable: false
+        flexGrow: 1
+      - name: _("Reading")
+        prop: reading
+        sortable: false
+        flexGrow: 2
+      - name: _("Level")
+        prop: level
+        sortable: false
+        flexGrow: 5
+        cellTemplateName: progressBar
+        cellTemplateConfig:
+          text: "{{ text }}"
+          warningThreshold: "{{ warn }}"

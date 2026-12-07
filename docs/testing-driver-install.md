@@ -43,21 +43,21 @@ Tests everything together: the web UI, the task dialog, the restart, the driver 
 1. **Write down the starting point.** The NVIDIA, CUDA and container-toolkit packages with versions (`dpkg -l`), `dkms status`, `/etc/modprobe.d/`, NVIDIA's package source and key, the container toolkit's CDI files, and which containers use the GPU. If the NAS has a standby system disk, check that its copy is recent: it is the fastest way back.
 2. **Stop the containers that use the GPU.**
 3. **Remove the driver that was installed by hand.** Purge NVIDIA's driver packages and `cuda-keyring`, and remove NVIDIA's package source. Keep `dkms`, the kernel headers and the container toolkit. Restart the NAS.
-4. **Check the Driver tab.** Expected: "Not installed", the "Install driver" row says "Ready", every kernel has its headers, nothing in the way.
+4. **Check the Driver page.** Expected: "Not installed", the "Install driver" row says "Ready", every kernel has its headers, nothing in the way.
 5. **Click Install driver.** Watch the task dialog to the end. Expected: the same steps as stage 1, ending with "Done. Restart the NAS to start using the driver."
 6. **Restart** with OMV's own Reboot (user menu, top right).
-7. **Check.** `nvidia-smi` shows the card and the new driver version; the Driver tab says "Installed by this plugin"; the Overview, Health and dashboard widgets work; start the GPU containers and check that each sees the GPU (the container toolkit's CDI files may need a refresh after a driver change).
+7. **Check.** `nvidia-smi` shows the card and the new driver version; the Driver page says "Installed by this plugin"; the Overview, Health and dashboard widgets work; start the GPU containers and check that each sees the GPU (the container toolkit's CDI files may need a refresh after a driver change).
 8. **Optional: Remove driver, then Install driver again.** Tests the remove path on the real system. Needs another two restarts.
 
 ### Results, 2026-12-07 (same NAS, driver 620.70.10)
 
 The buttons' RPC calls (`installDriver`, `removeDriver`, `System.reboot`) were run with `omv-rpc -u admin` from the shell, so the task dialog itself was not watched; the calls, checks and helper are the same.
 
-- Starting point: the driver installed by hand from NVIDIA's package source. Purging its 52 packages and `cuda-keyring` kept the container toolkit, `dkms` and the headers. After the restart the card used `nouveau`, as on a NAS that never had the driver. Driver tab: "Not installed", Install driver "Ready", every kernel's build files installed.
+- Starting point: the driver installed by hand from NVIDIA's package source. Purging its 52 packages and `cuda-keyring` kept the container toolkit, `dkms` and the headers. After the restart the card used `nouveau`, as on a NAS that never had the driver. Driver page: "Not installed", Install driver "Ready", every kernel's build files installed.
 - Install: no error in 7 min 40 s; the driver built for all three installed kernels (two Proxmox 7.0 and one 6.17). After OMV's Reboot: `nvidia` loaded, `nouveau` and `nvidiafb` not loaded, same driver version, every Health check ok, Overview and gauges working. The four GPU containers saw the card; Ollama found CUDA; NVENC (H.264, HEVC) and NVDEC worked in a container. The container toolkit's CDI file was rebuilt at boot without help.
 - Remove: no error in 2 minutes; only the container toolkit was left of NVIDIA's packages, with the package source, blacklist file and record gone. After the restart the card was back on `nouveau`.
 - Install again: no error in 7 min 40 s; after the restart everything worked as after the first install.
 - Plex after the install: a 4K HDR HEVC film transcoded on the GPU (NVDEC, `scale_cuda`, NVENC). HDR to SDR tone mapping with Plex's own transcoder on 30 s of that film worked both ways Plex offers, `tonemap_cuda` (3.4 times real time) and `tonemap_opencl` (6.7 times), so the plugin's compute driver (`nvidia-driver-cuda`, without NVIDIA's OpenGL and Vulkan libraries) is enough for Plex. Browsers that can show HDR get HDR and no tone mapping, so the test used the transcoder directly.
-- Found and fixed: with no driver installed, the Health tab showed three failures with the wrong advice (install the kernel headers, block `nouveau`), and the Driver tab said "Not installed" while a removed driver was still loaded. Both now say what to do in plain words.
+- Found and fixed: with no driver installed, the Health page showed three failures with the wrong advice (install the kernel headers, block `nouveau`), and the Driver page said "Not installed" while a removed driver was still loaded. Both now say what to do in plain words.
 
 **If the install fails:** the plugin undoes its changes, so the NAS has no NVIDIA driver. Put back the packages from step 1 by hand (NVIDIA's package source, then the same package names), or restore the standby system disk. Then restart.

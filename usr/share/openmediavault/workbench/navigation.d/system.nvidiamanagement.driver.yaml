@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.driver"
+  position: 60
+  text: _("Driver")
+  icon: "mdi:download"
+  url: "/system/nvidiamanagement/driver"

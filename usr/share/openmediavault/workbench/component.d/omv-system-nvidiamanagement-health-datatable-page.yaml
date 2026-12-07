@@ -1,0 +1,42 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-health-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 60000
+    hasSearchField: false
+    hasFooter: false
+    selectionType: none
+    limit: 0
+    stateId: 882be314-dbec-4ddb-9180-9d24e08fc12f
+    store:
+      proxy:
+        service: NvidiaManagement
+        get:
+          method: getHealth
+    columns:
+      - name: _("Check")
+        prop: check
+        flexGrow: 1
+      - name: _("State")
+        prop: state
+        flexGrow: 1
+        cellTemplateName: chip
+        cellTemplateConfig:
+          map:
+            ok:
+              value: _("Good")
+              class: omv-background-color-pair-success
+            warning:
+              value: _("Warning")
+              class: omv-background-color-pair-warning
+            error:
+              value: _("Problem")
+              class: omv-background-color-pair-error
+            info:
+              value: _("Information")
+              class: omv-background-color-pair-gray
+      - name: _("Details")
+        prop: detail
+        flexGrow: 4

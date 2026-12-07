@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.health"
+  position: 40
+  text: _("Health")
+  icon: "mdi:heart-pulse"
+  url: "/system/nvidiamanagement/health"

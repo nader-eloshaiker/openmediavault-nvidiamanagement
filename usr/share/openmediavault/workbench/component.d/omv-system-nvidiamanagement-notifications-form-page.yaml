@@ -1,0 +1,67 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-notifications-form-page
+  type: formPage
+  config:
+    request:
+      service: NvidiaManagement
+      get:
+        method: getSettings
+      post:
+        method: setSettings
+    fields:
+      - type: checkbox
+        name: enable
+        label: _("Watch the GPU")
+        value: true
+        hint: _("Reads the GPU every few seconds for these pages, the dashboard and notifications. It never changes any GPU setting.")
+      - type: numberInput
+        name: interval
+        label: _("Read every (seconds)")
+        value: 10
+        validators:
+          min: 5
+          max: 60
+          patternType: numeric
+          required: true
+      - type: divider
+        title: _("Notifications")
+      - type: textInput
+        name: notifystate
+        label: _("Email")
+        readonly: true
+        submitValue: false
+      - type: checkbox
+        name: notifytemp
+        label: _("When a GPU gets too hot")
+        value: true
+      - type: numberInput
+        name: tempmargin
+        label: _("Warn this many °C before the card's temperature limit")
+        value: 5
+        hint: _("The limit comes from the card itself. Cards that do not report one are warned at 85 °C.")
+        validators:
+          min: 0
+          max: 30
+          patternType: numeric
+          required: true
+      - type: textInput
+        name: tempnow
+        label: _("Now")
+        readonly: true
+        submitValue: false
+      - type: checkbox
+        name: notifyxid
+        label: _("When a GPU reports an error (Xid) or stops answering")
+        value: true
+      - type: checkbox
+        name: notifydriver
+        label: _("When the driver is missing for a kernel, or does not match after an update")
+        value: true
+    buttons:
+      - template: submit
+      - template: cancel
+        execute:
+          type: url
+          url: "/system/nvidiamanagement"

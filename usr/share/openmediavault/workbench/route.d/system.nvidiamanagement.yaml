@@ -4,4 +4,4 @@ data:
   url: "/system/nvidiamanagement"
   title: _("NVIDIA GPU")
   editing: true
-  component: omv-system-nvidiamanagement-tabs-page
+  component: omv-system-nvidiamanagement-navigation-page

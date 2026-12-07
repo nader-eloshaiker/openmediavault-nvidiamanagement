@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/system/nvidiamanagement/errors"
+  title: _("GPU errors")
+  component: omv-system-nvidiamanagement-errors-datatable-page

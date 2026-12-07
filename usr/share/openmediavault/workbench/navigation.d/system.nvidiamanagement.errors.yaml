@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.errors"
+  position: 50
+  text: _("GPU errors")
+  icon: "mdi:alert-circle-outline"
+  url: "/system/nvidiamanagement/errors"

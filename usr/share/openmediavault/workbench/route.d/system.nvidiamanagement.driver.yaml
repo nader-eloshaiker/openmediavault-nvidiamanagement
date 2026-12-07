@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/system/nvidiamanagement/driver"
+  title: _("Driver")
+  editing: true
+  component: omv-system-nvidiamanagement-driver-form-page

@@ -1,0 +1,34 @@
+version: "1.0"
+type: component
+data:
+  name: omv-system-nvidiamanagement-details-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 5000
+    hasSearchField: true
+    hasFooter: false
+    selectionType: none
+    limit: 0
+    stateId: 03ef2d46-e20a-47d1-97aa-139e39092851
+    store:
+      proxy:
+        service: NvidiaManagement
+        get:
+          method: getDetails
+    columns:
+      - name: _("GPU")
+        prop: gpu
+        flexGrow: 1
+      - name: _("Group")
+        prop: group
+        flexGrow: 1
+      - name: _("Property")
+        prop: property
+        flexGrow: 2
+      # A bar for readings with a level, plain text for the rest.
+      - name: _("Value")
+        prop: value
+        flexGrow: 3
+        sortable: false
+        cellTemplateName: shapeShifter
+# Program and container names are untrusted text: plain columns only.

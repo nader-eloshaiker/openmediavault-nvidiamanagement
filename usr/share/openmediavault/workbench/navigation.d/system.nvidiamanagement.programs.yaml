@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.programs"
+  position: 30
+  text: _("Programs")
+  icon: "mdi:application-cog-outline"
+  url: "/system/nvidiamanagement/programs"

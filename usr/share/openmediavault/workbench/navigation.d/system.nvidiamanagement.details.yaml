@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.details"
+  position: 20
+  text: _("Details")
+  icon: "mdi:information-outline"
+  url: "/system/nvidiamanagement/details"

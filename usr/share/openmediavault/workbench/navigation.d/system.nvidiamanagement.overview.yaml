@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "system.nvidiamanagement.overview"
+  position: 10
+  text: _("Overview")
+  icon: "mdi:gauge"
+  url: "/system/nvidiamanagement/overview"

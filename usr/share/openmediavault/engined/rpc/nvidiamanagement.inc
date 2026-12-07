@@ -53,7 +53,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Notifications tab: the settings plus two read-only lines saying what
+	 * Notifications page: the settings plus two read-only lines saying what
 	 * the temperature warning means right now and whether mail is sent.
 	 */
 	public function getSettings($params, $context)
@@ -130,7 +130,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Overview tab and summary widget: one row per reading and GPU, drawn
+	 * Overview page and summary widget: one row per reading and GPU, drawn
 	 * as a bar: {gpu, reading, label, level (0-100), text, warn}. label is
 	 * a short name of the reading for the narrow widget, with the GPU in
 	 * front when there is more than one. warn is the level at which the
@@ -227,7 +227,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Status tab: rows {gpu, group, property, value} for every GPU.
+	 * Details page: rows {gpu, group, property, value} for every GPU.
 	 */
 	public function getDetails($params, $context)
 	{
@@ -378,7 +378,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Programs tab and widget: rows {gpu, pid, program, container,
+	 * Programs page and widget: rows {gpu, pid, program, container,
 	 * project, memory}. Program and container names are untrusted text and
 	 * are only shown as plain text.
 	 */
@@ -442,7 +442,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Health tab: rows {check, state, detail}; state is ok, warning, error
+	 * Health page: rows {check, state, detail}; state is ok, warning, error
 	 * or info.
 	 */
 	public function getHealth($params, $context)
@@ -495,7 +495,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Driver tab (a form): {rows, caninstall, canremove}. rows are
+	 * Driver page (a form): {rows, caninstall, canremove}. rows are
 	 * {item, state, detail} for its table; the two flags switch the
 	 * Install driver and Remove driver buttons on or off, with the same
 	 * rules installDriver and removeDriver check. Everything comes from
@@ -731,13 +731,13 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 			$db = \OMV\Config\Database::getInstance();
 			return $db->get("conf.service.nvidiamanagement")->get("enable") ?
 				gettext("Monitoring is not running. Click Apply if a change is pending, or check the service on Diagnostics > Services.") :
-				gettext("Monitoring is off. Turn it on in the Notifications tab.");
+				gettext("Monitoring is off. Turn it on at System > NVIDIA GPU > Notifications.");
 		}
 		switch ($status['error'] ?? NULL) {
 		case "not_loaded":
 			return empty($this->check($status, "driver_installed")) ?
-				gettext("The NVIDIA driver is not loaded. See the Health tab.") :
-				gettext("No NVIDIA driver is installed. See the Driver tab.");
+				gettext("The NVIDIA driver is not loaded. See System > NVIDIA GPU > Health.") :
+				gettext("No NVIDIA driver is installed. See System > NVIDIA GPU > Driver.");
 		case "smi_failed":
 			return sprintf(gettext("The GPU does not answer: %s"),
 				$status['error_text'] ?? "");
@@ -765,7 +765,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		case "driver_installed":
 			$name = gettext("NVIDIA driver");
 			$detail = empty($data['loaded']) ?
-				gettext("Not installed. To install it, go to the Driver tab.") :
+				gettext("Not installed. To install it, go to System > NVIDIA GPU > Driver.") :
 				gettext("Removed. It stays in use until the NAS restarts: user menu (top right) > Reboot.");
 			break;
 		case "driver_loaded":

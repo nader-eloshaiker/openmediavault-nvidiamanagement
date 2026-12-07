@@ -578,8 +578,8 @@ class Installer:
             say("The NVIDIA packages are gone. Some general packages the "
                 "install added are still there; they do no harm.")
         else:
-            say("Some of the changes could not be undone; see above. The "
-                "Driver tab shows what is left.")
+            say("Some of the changes could not be undone; see above. "
+                "System > NVIDIA GPU > Driver shows what is left.")
 
 
 # remove_recorded(): NVIDIA's packages are gone, some general ones stayed.
