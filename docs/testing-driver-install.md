@@ -12,10 +12,10 @@ The helper stops at once with "no card" when it finds no NVIDIA card, so the ins
 
 Tests the helper's whole install and remove on the real card and the real running kernel, without touching the host's packages, driver or boot files. It does not test OMV's web UI, a restart, or loading the driver: a container cannot load kernel modules, and its `/boot` is empty.
 
-What changes on the NAS: one `debian:trixie` image and one container named `nvtest-driver`, both removed at the end; about 3 GB of disk and some CPU for the DKMS build while it runs. The container has no extra privileges, no GPU access (`--gpus`) and no host folders.
+What changes on the NAS: one `debian:trixie` image (if it is not there already) and one container named `nvtest-driver`, both removed at the end; about 3 GB of disk and some CPU for the DKMS build while it runs. The container has no extra privileges, no GPU access (`--gpus`) and no host folders.
 
 1. **Start it.** `docker run -d --name nvtest-driver debian:trixie sleep infinity`.
-2. **Make it look like an OMV NAS.** Install `python3 python3-apt pciutils ca-certificates initramfs-tools`. If the host runs a Proxmox kernel, copy the host's Proxmox package source and its key into the container, so that `proxmox-headers-<kernel>` can be installed. Copy `/usr/sbin/nvidiamgmt-driver` from the host into the container.
+2. **Make it look like an OMV NAS.** Copy OMV's apt settings that turn recommended packages off (`/etc/apt/apt.conf.d/99openmediavault-norecommends`) from the host, then install `python3 python3-apt pciutils ca-certificates initramfs-tools`. If the host runs a Proxmox kernel, copy the host's Proxmox package source and its key into the container, so that `proxmox-headers-<kernel>` can be installed. Copy `/usr/sbin/nvidiamgmt-driver` and `/usr/sbin/nvidiamgmtd` (the helper uses the daemon's code) into the container. Save the package list (`dpkg-query -W`) for step 6.
 3. **Plan.** `nvidiamgmt-driver plan`. Expected: state `none`, the card with its name and hardware ID, the running kernel with headers `available`, no blockers.
 4. **Install.** `nvidiamgmt-driver install`. Expected: exit code 0, `complete` in the record, `nvidia.ko` built for the running kernel, the nvidiafb blacklist written. Write down:
    - NVIDIA's assistant: its exact output and exit code (pin them in a unit test);
@@ -25,9 +25,16 @@ What changes on the NAS: one `debian:trixie` image and one container named `nvte
 5. **Plan again.** Expected: state `ours`, the running kernel's module `true`, blocker `installed`.
 6. **Remove.** `nvidiamgmt-driver remove`. Expected: exit code 0. NVIDIA's packages, `cuda-keyring` and NVIDIA's package source are gone; `dkms`, the headers and the other packages from step 2 stay; the record is gone. Compare `dpkg -l` with the list from before step 4.
 7. **Undo after a refusal.** Install again, with `nvidia-driver-assistant` replaced (`dpkg-divert`) by a script that prints the "legacy" recommendation. Expected: exit code 3, and `dpkg -l` the same as before the install, apart from the assistant's own diversion.
-8. **Clean up.** `docker rm -f nvtest-driver`, then `docker rmi debian:trixie` if no other container uses it.
+8. **Clean up.** `docker rm -f nvtest-driver`, then `docker rmi debian:trixie` if it was pulled for this test.
 
 Any difference from "Expected" is a bug to fix (with a unit test) before stage 2.
+
+### Results, 2026-12-07 (OMV 8.8, Proxmox kernel 7.0.14-32, RTX 2000E Ada, driver 620.70.10)
+
+- First run: the driver did not build. Proxmox's headers need `libdw1t64`, which they do not depend on, and the container (like a fresh NAS) did not have it. The undo then stopped halfway at `sudo`, which the install had pulled in as a recommended package. Both fixed in the helper, with tests.
+- Second run: install exit code 0 in 2.5 minutes, 297 MB downloaded, about 1.4 GB more disk in use; `nvidia.ko` and the other modules built for the running kernel; plan state `ours`. NVIDIA's assistant printed the open flavour with exit code 0. The `cuda-keyring` SHA256 in NVIDIA's signed index matches the helper.
+- Remove: exit code 0; all NVIDIA packages, the package source and the blacklist file gone; 69 general packages stayed; no broken packages.
+- Refusal ("legacy" from a stand-in assistant): exit code 3, package list exactly as before, package source gone.
 
 ## Stage 2: the real install on the test NAS
 

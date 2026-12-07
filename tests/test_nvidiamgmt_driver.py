@@ -36,8 +36,10 @@ nv = _load("nvidiamgmtd", os.path.join(SBIN, "nvidiamgmtd"))
 drv = _load("nvidiamgmt_driver", os.path.join(SBIN, "nvidiamgmt-driver"))
 
 KERNEL = "6.12.48+deb13-amd64"
-OPEN = ("Detected GPUs:\n  NVIDIA GeForce GTX 1650 - (pci_id 0x1f82)\n\n"
-        "Detected system:\n  debian 13\n\n"
+# nvidia-driver-assistant 0.68.70.10-1's output on Debian 13 with an RTX
+# 2000E Ada (exit code 0), as seen on the reference test NAS.
+OPEN = ("Detected GPUs:\n  NVIDIA RTX 2000E Ada Generation - (pci_id 0x28B0)"
+        "\n\nDetected system:\n  Debian GNU/Linux 13\n\n"
         "Please copy and paste the following command to install the open "
         "kernel module flavour:\n  sudo apt-get install -Vy nvidia-open\n")
 LEGACY = OPEN.replace("open kernel", "legacy kernel").replace(
