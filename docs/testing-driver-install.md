@@ -49,4 +49,14 @@ Tests everything together: the web UI, the task dialog, the restart, the driver 
 7. **Check.** `nvidia-smi` shows the card and the new driver version; the Driver tab says "Installed by this plugin"; the Overview, Health and dashboard widgets work; start the GPU containers and check that each sees the GPU (the container toolkit's CDI files may need a refresh after a driver change).
 8. **Optional: Remove driver, then Install driver again.** Tests the remove path on the real system. Needs another two restarts.
 
+### Results, 2026-12-07 (same NAS, driver 620.70.10)
+
+The buttons' RPC calls (`installDriver`, `removeDriver`, `System.reboot`) were run with `omv-rpc -u admin` from the shell, so the task dialog itself was not watched; the calls, checks and helper are the same.
+
+- Starting point: the driver installed by hand from NVIDIA's package source. Purging its 52 packages and `cuda-keyring` kept the container toolkit, `dkms` and the headers. After the restart the card used `nouveau`, as on a NAS that never had the driver. Driver tab: "Not installed", Install driver "Ready", every kernel's build files installed.
+- Install: no error in 7 min 40 s; the driver built for all three installed kernels (two Proxmox 7.0 and one 6.17). After OMV's Reboot: `nvidia` loaded, `nouveau` and `nvidiafb` not loaded, same driver version, every Health check ok, Overview and gauges working. The four GPU containers saw the card; Ollama found CUDA; NVENC (H.264, HEVC) and NVDEC worked in a container. The container toolkit's CDI file was rebuilt at boot without help.
+- Remove: no error in 2 minutes; only the container toolkit was left of NVIDIA's packages, with the package source, blacklist file and record gone. After the restart the card was back on `nouveau`.
+- Install again: no error in 7 min 40 s; after the restart everything worked as after the first install.
+- Found and fixed: with no driver installed, the Health tab showed three failures with the wrong advice (install the kernel headers, block `nouveau`), and the Driver tab said "Not installed" while a removed driver was still loaded. Both now say what to do in plain words.
+
 **If the install fails:** the plugin undoes its changes, so the NAS has no NVIDIA driver. Put back the packages from step 1 by hand (NVIDIA's package source, then the same package names), or restore the standby system disk. Then restart.
