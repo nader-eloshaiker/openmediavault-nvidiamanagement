@@ -140,7 +140,7 @@ class FakeNas:
                        "deb [signed-by=x] https://developer.download.nvidia"
                        ".com/compute/cuda/repos/debian13/x86_64/ /\n")
             return 0
-        if cmd == "update-initramfs":
+        if cmd in ("update-initramfs", "systemctl"):
             return 0
         if cmd == "apt-get":
             word, packages = verb(argv)
@@ -334,11 +334,23 @@ class Install(Base):
         self.assertEqual(self.plan()["state"], "ours")
         self.assertIn("installed", self.ids(self.plan()["blockers"]))
         self.assertIn("Restart the NAS", out)
+        # NVIDIA's package leaves its persistence service off.
+        self.assertEqual(self.nas.streamed("systemctl"),
+                         [["systemctl", "enable", drv.PERSISTENCED]])
         # The download went to a private directory that is gone afterwards.
         self.assertEqual(os.listdir(os.path.join(self.root, drv.CACHE_DIR)),
                          [])
         mode = os.stat(os.path.join(self.root, drv.STATE_DIR)).st_mode
         self.assertEqual(mode & 0o777, 0o700)
+
+    def test_reinstall_while_loaded_starts_persistenced(self):
+        # Remove driver, then Install driver again without a restart.
+        self.nas.write("sys/module/nvidia/version", "620.70.10\n")
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.nas.streamed("systemctl"),
+                         [["systemctl", "enable", drv.PERSISTENCED],
+                          ["systemctl", "start", drv.PERSISTENCED]])
 
     def test_existing_nvidiafb_blacklist(self):
         self.nas.write("etc/modprobe.d/local.conf", "blacklist nvidiafb\n")
@@ -505,6 +517,8 @@ class Remove(Base):
                                                      drv.BLACKLIST)))
         self.assertIsNone(self.system.record())
         self.assertEqual(self.plan()["state"], "none")
+        self.assertIn(["systemctl", "disable", drv.PERSISTENCED],
+                      self.nas.streamed("systemctl"))
 
     def test_remove_stops_if_other_software_would_go(self):
         self.nas.purge_extra = ["jellyfin-ffmpeg"]

@@ -7,6 +7,7 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -360,6 +361,26 @@ class DriverChecks(unittest.TestCase):
         self.put("boot/vmlinuz-%s" % self.RUNNING)
         self.put("lib/modules/%s/updates/dkms/nvidia.ko.zst" % self.RUNNING)
         self.assertTrue(nv.has_nvidia_module(self.root, self.RUNNING))
+
+
+class ChecksDue(unittest.TestCase):
+    def test_every_ten_minutes(self):
+        self.assertFalse(nv.checks_due(1000, 900, None, None, 5, 5))
+        self.assertTrue(nv.checks_due(1600, 1000, None, None, 5, 5))
+
+    def test_new_error(self):
+        self.assertTrue(nv.checks_due(1000, 990, "gone", None, 5, 5))
+
+    def test_package_change(self):
+        # Install driver without a restart: the checks must not wait
+        # ten minutes to see the new module.
+        self.assertTrue(nv.checks_due(1000, 990, None, None, 6, 5))
+
+    def test_stamp(self):
+        with tempfile.NamedTemporaryFile() as f:
+            self.assertEqual(nv.packages_stamp(f.name),
+                             os.stat(f.name).st_mtime_ns)
+        self.assertIsNone(nv.packages_stamp("/nonexistent/status"))
 
 
 class RunSmi(unittest.TestCase):

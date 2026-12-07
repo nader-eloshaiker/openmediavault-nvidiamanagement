@@ -61,6 +61,9 @@ SENDMAIL = "/usr/sbin/sendmail"
 NVIDIA_SMI = "/usr/bin/nvidia-smi"
 STATUS_VERSION = 1
 CHECK_SECONDS = 600
+# dpkg rewrites this file after every package change, so a changed time
+# means a driver, kernel or headers package may have come or gone.
+DPKG_STATUS = "/var/lib/dpkg/status"
 MAX_XIDS = 50
 XID_REPEAT_SECONDS = 3600
 COOL_SECONDS = 300
@@ -1017,6 +1020,21 @@ def load_state(path=STATE_FILE):
         return {}
 
 
+def packages_stamp(path=DPKG_STATUS):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def checks_due(now, checked, error, last_error, stamp, last_stamp):
+    """Run the driver checks every CHECK_SECONDS, and at once when the
+    reading's error or the installed packages change (Install driver,
+    Remove driver, a kernel update)."""
+    return (now - checked >= CHECK_SECONDS or error != last_error or
+            stamp != last_stamp)
+
+
 def run(config_path=CONFIG_FILE):
     config = load_config(config_path)
     stop = threading.Event()
@@ -1027,14 +1045,16 @@ def run(config_path=CONFIG_FILE):
     notifier = Notifier(config, load_state(), boot_id(),
                         time.time_ns() // 1000)
     kernel = os.uname().release
-    checks, checked, last_error = [], 0, "unset"
+    checks, checked, last_error, last_stamp = [], 0, "unset", None
     log.info("Watching NVIDIA GPUs every %d s", config["interval"])
     while not stop.is_set():
         now = time.time()
         status = collect(config)
-        if now - checked >= CHECK_SECONDS or status["error"] != last_error:
+        stamp = packages_stamp()
+        if checks_due(now, checked, status["error"], last_error, stamp,
+                      last_stamp):
             checks = driver_checks(kernel, "/", smi_driver=status["driver"])
-            checked, last_error = now, status["error"]
+            checked, last_error, last_stamp = now, status["error"], stamp
         status["checks"] = checks + extra_checks(status)
         status["xids"] = name_xid_gpus(follower.recent(), status["gpus"])
         try:

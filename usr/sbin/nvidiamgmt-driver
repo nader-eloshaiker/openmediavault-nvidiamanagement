@@ -63,6 +63,9 @@ DRIVER = ["nvidia-driver-cuda", "nvidia-kernel-open-dkms"]
 # needs libdw.so.1, but the headers do not depend on it. Without it the
 # driver does not build (seen with proxmox-headers 7.0 on Debian 13).
 BUILD_DEPS = ["libdw1t64"]
+# NVIDIA's package does not turn its own service on (built with
+# --no-enable), so the install does; the Health page expects it.
+PERSISTENCED = "nvidia-persistenced.service"
 LINK = "https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus"
 CODENAME = "trixie"
 ARCH = "amd64"
@@ -535,6 +538,14 @@ class Installer:
             for k in missing:
                 say("Warning: no driver for kernel %s. The GPU will not work "
                     "if the NAS starts with that kernel." % k)
+
+            say("== Turning on nvidia-persistenced (keeps the GPU ready)")
+            if self.runner.stream(["systemctl", "enable", PERSISTENCED]):
+                say("Warning: could not turn on nvidia-persistenced.")
+            elif os.path.isdir(system.path("sys/module/nvidia")):
+                # A driver of the same version is still loaded (a reinstall
+                # without a restart): start it now, not only at boot.
+                self.runner.stream(["systemctl", "start", PERSISTENCED])
             self.record["complete"] = True
             self.record["finished"] = int(time.time())
             system.save_record(self.record)
@@ -619,6 +630,10 @@ def remove_recorded(system, record, keep=True):
                 (", ".join(extra) or "apt could not plan the removal"))
             return 1
         say("== Removing the driver packages")
+        if "nvidia-persistenced" in packages:
+            # The install turned it on with systemctl, so the package's
+            # purge does not know about that link.
+            runner.stream(["systemctl", "disable", PERSISTENCED])
         own = [p for p in packages if NVIDIA_OWN.match(p)]
         if own and purge(system, own):
             say("Error: the NVIDIA packages could not be removed.")

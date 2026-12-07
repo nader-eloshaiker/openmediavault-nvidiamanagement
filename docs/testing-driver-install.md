@@ -60,4 +60,14 @@ The buttons' RPC calls (`installDriver`, `removeDriver`, `System.reboot`) were r
 - Plex after the install: a 4K HDR HEVC film transcoded on the GPU (NVDEC, `scale_cuda`, NVENC). HDR to SDR tone mapping with Plex's own transcoder on 30 s of that film worked both ways Plex offers, `tonemap_cuda` (3.4 times real time) and `tonemap_opencl` (6.7 times), so the plugin's compute driver (`nvidia-driver-cuda`, without NVIDIA's OpenGL and Vulkan libraries) is enough for Plex. Browsers that can show HDR get HDR and no tone mapping, so the test used the transcoder directly.
 - Found and fixed: with no driver installed, the Health page showed three failures with the wrong advice (install the kernel headers, block `nouveau`), and the Driver page said "Not installed" while a removed driver was still loaded. Both now say what to do in plain words.
 
+### Results, 2026-12-08: the buttons in the web interface
+
+Remove driver, then Install driver, clicked on System › NVIDIA GPU › Driver, with no restart in between (the same driver version stayed loaded the whole time).
+
+- Both confirmation dialogs and both progress windows worked: the output streamed live, the Close button stayed greyed out until the end, and the last line was the "Done. Restart the NAS…" message. Remove took about 2 minutes, Install about 8.
+- The page's buttons followed the state within 3 seconds, even while a progress window was open.
+- After the install, without a restart, `nvidia-smi` and the GPU containers (Plex, Ollama) worked, and all 33 containers kept running.
+- Found and fixed: the Health page still said "no driver module" for every kernel, because the monitor checked the driver only every 10 minutes. It now checks again as soon as packages change.
+- Found and fixed: `nvidia-persistenced` was off after the install, so Health warned about persistence mode. NVIDIA's package does not turn its own service on; the install now does, and Remove driver turns it off.
+
 **If the install fails:** the plugin undoes its changes, so the NAS has no NVIDIA driver. Put back the packages from step 1 by hand (NVIDIA's package source, then the same package names), or restore the standby system disk. Then restart.
