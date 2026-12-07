@@ -18,6 +18,21 @@ It works with any NVIDIA card the driver supports, in any box, not only QNAP mod
 - **Driver**: your card's name and hardware ID, the installed driver, and buttons to install NVIDIA's driver from NVIDIA's own package source (GTX 16, RTX 20 and newer cards) and to remove it again. A window shows the progress. The install builds the driver for every installed kernel, and undoes its changes if NVIDIA's own tool says your card is not supported. A button that cannot work is greyed out, and the table says why.
 - **Notifications**: what to mail you about.
 
+![System › NVIDIA GPU › Overview: load, memory, temperature, power, video encoder and decoder, and fan as bars](images/overview.jpg)
+
+![System › NVIDIA GPU › Driver: the driver check, with Install driver greyed out because this plugin already installed the driver](images/driver.jpg)
+
+<details>
+<summary>More screenshots: the menu, Programs and Health</summary>
+
+![System › NVIDIA GPU: one tile per page](images/nvidia-gpu-menu.jpg)
+
+![System › NVIDIA GPU › Programs: each program using the GPU, its container, compose project and GPU memory](images/programs.jpg)
+
+![System › NVIDIA GPU › Health: driver and kernel checks, all good](images/health.jpg)
+
+</details>
+
 **Dashboard widgets**: the same bars as the Overview page, the programs using the GPU, and gauges for load, memory and temperature.
 
 **Notifications** by email (System › Notification), for:

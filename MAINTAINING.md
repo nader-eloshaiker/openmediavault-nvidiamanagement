@@ -52,7 +52,7 @@ The script builds a local branch `omv-extras/v8.0.N`. It starts from the fork's 
 The result is one commit, `openmediavault-nvidiamanagement 8.0.N`, with the changelog entry as its message. The script never pushes. It stops, and keeps nothing, when:
 
 - the fork has commits that this repository does not have yet, so that a release never undoes work done on the fork;
-- a path in `TO_FORK` is missing from the tag (a typo, or a folder that was renamed). `images/` does not exist yet: the README screenshots go there, and they are needed before a first release to the fork anyway;
+- a path in `TO_FORK` is missing from the tag (a typo, or a folder that was renamed). `images/` holds the README screenshots;
 - anything outside `TO_FORK` would be added or changed on the fork.
 
 Files outside `TO_FORK` that our own commits once put on the fork come off it with the next release. Files the fork's maintainer added there stay. `tests/test_upstream_release.py` covers all of this against throwaway repositories, and runs in CI.
