@@ -5,9 +5,11 @@ data:
   type: formPage
   config:
     # A form, not a table: only form buttons can be switched off
-    # from the loaded data. Reloads so that the buttons follow an
-    # install or a remove without leaving the page.
-    autoReload: 10000
+    # from the loaded data. OMV's form drops the buttons' first update
+    # when the form holds a table (tested on OMV 8.8); later reloads
+    # work. So it reloads every 3 s: the buttons are right within 3 s
+    # of opening the page and follow an install or a remove.
+    autoReload: 3000
     request:
       service: NvidiaManagement
       get:
