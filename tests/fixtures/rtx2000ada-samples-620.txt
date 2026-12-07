@@ -1,0 +1,55 @@
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Tue Dec  8 07:54:07 2026
+Driver Version                                         : 620.70.10 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.5 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+KMD Version                                            : 620.70.10
+CUDA UMD Version                                       : 13.5
+
+Attached GPUs                                          : 1
+GPU 00000000:0F:00.0
+    Utilization
+        GPU                                            : 5 %
+        Memory                                         : 9 %
+        Encoder                                        : 9 %
+        Decoder                                        : 13 %
+        JPEG                                           : 0 %
+        OFA                                            : 0 %
+    GPU Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 14 %
+        Min                                            : 0 %
+        Avg                                            : 1 %
+    Memory Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 22 %
+        Min                                            : 0 %
+        Avg                                            : 2 %
+    ENC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 21 %
+        Min                                            : 0 %
+        Avg                                            : 1 %
+    DEC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 35 %
+        Min                                            : 0 %
+        Avg                                            : 3 %
+    JPG Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    OFA Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+

@@ -116,13 +116,16 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		$num = function($value) {
 			return is_numeric($value) ? $value : null;
 		};
+		$busy = function($key) use ($gpu) {
+			return self::busy($gpu, $key)[0];
+		};
 		return [
-			"load" => $num($gpu['utilization']['gpu'] ?? null),
+			"load" => $busy("gpu"),
 			"memory" => $percent($mem['used'] ?? null, $mem['total'] ?? null),
 			"temperature" => $num($gpu['temperature']['gpu'] ?? null),
 			"power" => $percent($power['draw'] ?? null, $power['limit'] ?? null),
-			"encoder" => $num($gpu['utilization']['encoder'] ?? null),
-			"decoder" => $num($gpu['utilization']['decoder'] ?? null)
+			"encoder" => $busy("encoder"),
+			"decoder" => $busy("decoder")
 		];
 	}
 
@@ -161,12 +164,11 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 					"text" => ($known && $text !== "") ? $text : $noReading,
 					"warn" => $warn];
 			};
-			$use = $gpu['utilization'] ?? [];
 			$mem = $gpu['memory'] ?? [];
 			$temp = $gpu['temperature'] ?? [];
 			$power = $gpu['power'] ?? [];
-			$add(gettext("Load"), $use['gpu'] ?? null,
-				self::unit($use['gpu'] ?? null, "%"));
+			[$level, $text] = self::busy($gpu, "gpu");
+			$add(gettext("Load"), $level, $text);
 			$add(gettext("Memory"),
 				self::percent($mem['used'] ?? null, $mem['total'] ?? null),
 				is_numeric($mem['total'] ?? null) ?
@@ -182,10 +184,10 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 					sprintf(gettext("%s of %s"), self::unit($power['draw'] ?? null, "W", 0),
 						self::unit($power['limit'], "W", 0)) :
 					self::unit($power['draw'] ?? null, "W", 0));
-			$add(gettext("Video encoder (NVENC)"), $use['encoder'] ?? null,
-				self::unit($use['encoder'] ?? null, "%"), 0, gettext("Encoder"));
-			$add(gettext("Video decoder (NVDEC)"), $use['decoder'] ?? null,
-				self::unit($use['decoder'] ?? null, "%"), 0, gettext("Decoder"));
+			[$level, $text] = self::busy($gpu, "encoder");
+			$add(gettext("Video encoder (NVENC)"), $level, $text, 0, gettext("Encoder"));
+			[$level, $text] = self::busy($gpu, "decoder");
+			$add(gettext("Video decoder (NVDEC)"), $level, $text, 0, gettext("Decoder"));
 			if (is_numeric($gpu['fan'] ?? null)) {
 				$add(gettext("Fan"), $gpu['fan'], self::unit($gpu['fan'], "%"));
 			}
@@ -899,6 +901,25 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 			}
 		}
 		return $names;
+	}
+
+	/**
+	 * How busy the GPU, encoder or decoder ($key) is, as [level, text]:
+	 * the peak over the driver's recent samples (about the last 14
+	 * seconds) when the daemon has them, else the single reading. A single
+	 * reading misses work done in short bursts, such as Plex transcoding a
+	 * few seconds ahead and then waiting.
+	 */
+	private static function busy(array $gpu, $key)
+	{
+		$max = $gpu['recent'][$key]['max'] ?? null;
+		$avg = $gpu['recent'][$key]['avg'] ?? null;
+		if (is_numeric($max) && is_numeric($avg)) {
+			return [$max, sprintf(gettext("Peak %s, average %s"),
+				self::unit($max, "%"), self::unit($avg, "%"))];
+		}
+		$now = $gpu['utilization'][$key] ?? null;
+		return [is_numeric($now) ? $now : null, self::unit($now, "%")];
 	}
 
 	private static function unit($value, $unit, $decimals = null)

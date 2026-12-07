@@ -396,6 +396,53 @@ class RunSmi(unittest.TestCase):
         self.assertEqual(nv.run_smi(), (None, "nvidia-smi is not installed"))
 
 
+    def test_samples_added_by_bus_id(self):
+        xml = os.path.join(FIXTURES, "rtx2000ada-idle-620.xml")
+        txt = os.path.join(FIXTURES, "rtx2000ada-samples-620.txt")
+        self.script('case "$2" in -x) cat "%s";; -d) cat "%s";; esac\n'
+                    % (xml, txt))
+        data, error = nv.run_smi()
+        self.assertIsNone(error)
+        self.assertEqual(data["gpus"][0]["recent"], {
+            "seconds": 14, "gpu": {"max": 14, "avg": 1},
+            "encoder": {"max": 21, "avg": 1},
+            "decoder": {"max": 35, "avg": 3}})
+
+    def test_reading_kept_without_samples(self):
+        xml = os.path.join(FIXTURES, "rtx2000ada-idle-620.xml")
+        self.script('[ "$2" = -x ] && cat "%s" || exit 2\n' % xml)
+        data, error = nv.run_smi()
+        self.assertIsNone(error)
+        self.assertEqual(data["gpus"][0]["recent"], {})
+        self.assertEqual(data["gpus"][0]["utilization"]["gpu"], 0)
+
+
+class Samples(unittest.TestCase):
+    def test_two_gpus_and_not_available(self):
+        text = ("GPU 00000000:01:00.0\n"
+                "    GPU Utilization Samples\n"
+                "        Duration : 13.98 sec\n"
+                "        Max : 40 %\n"
+                "        Avg : 12 %\n"
+                "    ENC Utilization Samples\n"
+                "        Duration : N/A\n"
+                "        Max : N/A\n"
+                "        Avg : N/A\n"
+                "    Processes : None\n"
+                "        Max : 99 %\n"
+                "GPU 00000000:02:00.0\n"
+                "    DEC Utilization Samples\n"
+                "        Max : 7 %\n"
+                "        Avg : 1 %\n")
+        self.assertEqual(nv.parse_samples(text), {
+            "00000000:01:00.0": {"seconds": 13.98,
+                                 "gpu": {"max": 40, "avg": 12}},
+            "00000000:02:00.0": {"decoder": {"max": 7, "avg": 1}}})
+
+    def test_not_a_report(self):
+        self.assertEqual(nv.parse_samples("No devices were found"), {})
+
+
 class Config(unittest.TestCase):
     def test_defaults_and_clamping(self):
         import tempfile
