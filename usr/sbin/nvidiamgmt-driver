@@ -59,6 +59,10 @@ KEYRING_PACKAGE = "cuda-keyring"
 ASSISTANT = "nvidia-driver-assistant"
 # NVIDIA's compute-only install (driver installation guide, Debian).
 DRIVER = ["nvidia-driver-cuda", "nvidia-kernel-open-dkms"]
+# Proxmox's kernel headers run gendwarfksyms for every module build, and it
+# needs libdw.so.1, but the headers do not depend on it. Without it the
+# driver does not build (seen with proxmox-headers 7.0 on Debian 13).
+BUILD_DEPS = ["libdw1t64"]
 LINK = "https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus"
 CODENAME = "trixie"
 ARCH = "amd64"
@@ -87,6 +91,9 @@ APT_ENV = {"DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C.UTF-8",
 APT_OPTIONS = ["-o", "DPkg::Lock::Timeout=300",
                "-o", "Dpkg::Options::=--force-confdef",
                "-o", "Dpkg::Options::=--force-confold"]
+# OMV already turns recommended packages off; say it here as well, so that
+# what is installed does not depend on the system's apt settings.
+INSTALL_OPTIONS = ["-o", "APT::Install-Recommends=false"]
 
 
 class Failure(Exception):
@@ -492,13 +499,14 @@ class Installer:
 
             say("== Installing the driver")
             wanted = list(DRIVER)
+            wanted += [p for p in BUILD_DEPS if p not in self.before]
             for k in found["kernels"]:
                 if k["headers"] == "available":
                     wanted.append(headers_package(k["kernel"]))
             meta = headers_meta(system.kernel)
             if meta not in self.before and system.candidates([meta]):
                 wanted.append(meta)
-            self.must(self.apt("install", *wanted),
+            self.must(self.apt(*INSTALL_OPTIONS, "install", *wanted),
                       "The driver packages did not install.")
             self.note_packages()
 
@@ -562,21 +570,45 @@ class Installer:
             self.note_packages()
         except Failure:
             pass
-        if remove_recorded(self.system, self.record, keep=False) == 0:
+        rc = remove_recorded(self.system, self.record, keep=False)
+        if rc == 0:
             say("The NAS is as it was before the install.")
+        elif rc == PARTLY:
+            say("The NVIDIA packages are gone. Some general packages the "
+                "install added are still there; they do no harm.")
         else:
             say("Some of the changes could not be undone; see above. The "
                 "Driver tab shows what is left.")
 
 
+# remove_recorded(): NVIDIA's packages are gone, some general ones stayed.
+PARTLY = 5
+
+
+def purge(system, packages):
+    """Purge `packages`; returns those still installed afterwards. If apt
+    stops at one package (dpkg gives up after an error), the others are
+    tried one by one, so that one stubborn package does not keep the rest."""
+    run = system.runner.stream
+    if run(["apt-get", "-y"] + APT_OPTIONS + ["purge"] + packages) == 0:
+        return []
+    left = [p for p in packages if p in system.packages()]
+    for package in left:
+        run(["apt-get", "-y"] + APT_OPTIONS + ["purge", package])
+    return [p for p in packages if p in system.packages()]
+
+
 def remove_recorded(system, record, keep=True):
     """Remove the packages and files in `record`. With keep, only NVIDIA's
-    own packages go; general tools (dkms, compilers, headers) stay."""
+    own packages go; general tools (dkms, compilers, headers) stay. Without
+    keep (undoing a failed install) the general packages it added go too,
+    after NVIDIA's, so that a failure there leaves no driver behind."""
     runner = system.runner
     installed = system.packages()
     packages = [p for p in record.get("packages", [])
                 if p in installed and _PACKAGE.fullmatch(p) and
                 (not keep or NVIDIA_OWN.match(p))]
+    left = []
     if packages:
         rc, out = runner.capture(["apt-get", "-s", "purge"] + packages, 300)
         extra = removal_guard(out, set(packages))
@@ -586,10 +618,17 @@ def remove_recorded(system, record, keep=True):
                 (", ".join(extra) or "apt could not plan the removal"))
             return 1
         say("== Removing the driver packages")
-        if runner.stream(["apt-get", "-y"] + APT_OPTIONS +
-                         ["purge"] + packages) != 0:
-            say("Error: the packages could not be removed.")
+        own = [p for p in packages if NVIDIA_OWN.match(p)]
+        if own and purge(system, own):
+            say("Error: the NVIDIA packages could not be removed.")
             return 1
+        general = [p for p in packages if not NVIDIA_OWN.match(p)]
+        if general:
+            say("== Removing the general packages the install added")
+            left = purge(system, general)
+            if left:
+                say("Warning: these could not be removed: %s." %
+                    ", ".join(left))
     files = [n for n in record.get("files", []) if n == "/" + BLACKLIST]
     for name in files:
         try:
@@ -600,7 +639,7 @@ def remove_recorded(system, record, keep=True):
         runner.stream(["update-initramfs", "-u", "-k", "all"])
     runner.stream(["apt-get"] + APT_OPTIONS + ["update"])
     system.drop_record()
-    return 0
+    return PARTLY if left else 0
 
 
 def remove(system):

@@ -67,6 +67,9 @@ class FakeNas:
         self.fail = set()
         self.assistant = (0, OPEN)
         self.purge_extra = []
+        # Packages whose removal script refuses (as sudo's does when root
+        # has no password): a purge that includes one removes nothing.
+        self.stubborn = set()
         self.keyring = KEYRING_BYTES
         self.build_for = [KERNEL]
 
@@ -150,6 +153,9 @@ class FakeNas:
                     if "driver" in self.fail:
                         return 100
                     self.installed.update(packages + DRIVER_DEPS)
+                    if "build" in self.fail:
+                        # dpkg unpacked everything, then DKMS failed.
+                        return 100
                     for kernel in self.build_for:
                         self.write("lib/modules/%s/modules.dep" % kernel,
                                    "updates/dkms/nvidia.ko.xz:\n")
@@ -157,6 +163,8 @@ class FakeNas:
                     self.installed.update(packages)
                 return 0
             if word == "purge":
+                if self.stubborn & set(packages):
+                    return 100
                 self.installed.difference_update(packages)
                 if "cuda-keyring" in packages:
                     os.unlink(os.path.join(
@@ -391,6 +399,55 @@ class Install(Base):
         self.assertIn("did not install", out)
         self.assertEqual(self.nas.installed, BASE)
         self.assertIsNone(self.system.record())
+
+    def test_build_deps_and_no_recommends(self):
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        argv = [c for c in self.nas.streamed("apt-get")
+                if "nvidia-driver-cuda" in c][0]
+        self.assertIn("libdw1t64", argv)
+        self.assertIn("APT::Install-Recommends=false", argv)
+        self.assertIn("libdw1t64", self.system.record()["packages"])
+
+    def test_build_deps_already_there(self):
+        self.nas.installed.add("libdw1t64")
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        argv = [c for c in self.nas.streamed("apt-get")
+                if "nvidia-driver-cuda" in c][0]
+        self.assertNotIn("libdw1t64", argv)
+        # Not ours, so neither a failed install nor Remove takes it away.
+        self.assertNotIn("libdw1t64", self.system.record()["packages"])
+
+    def test_failed_build_is_undone(self):
+        # Seen on real hardware: the packages unpack, then DKMS fails.
+        self.nas.fail.add("build")
+        rc, out = self.install()
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(self.nas.installed, BASE)
+        self.assertIsNone(self.system.record())
+        self.assertIn("as it was before", out)
+
+    def test_undo_goes_on_past_a_stubborn_package(self):
+        self.nas.fail.add("build")
+        self.nas.stubborn.add("gcc")
+        rc, out = self.install()
+        self.assertEqual(rc, 1, out)
+        # NVIDIA's packages first, then the others one by one.
+        self.assertEqual(self.nas.installed, BASE | {"gcc"})
+        self.assertIn("could not be removed: gcc", out)
+        self.assertIn("do no harm", out)
+        self.assertIsNone(self.system.record())
+
+    def test_undo_stops_if_nvidia_packages_stay(self):
+        self.nas.fail.add("build")
+        self.nas.stubborn.add("nvidia-persistenced")
+        rc, out = self.install()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("nvidia-persistenced", self.nas.installed)
+        self.assertIn("NVIDIA packages could not be removed", out)
+        # The record stays, so the Driver tab offers Remove driver.
+        self.assertIsNotNone(self.system.record())
 
     def test_not_built_for_running_kernel(self):
         self.nas.build_for = []
