@@ -2,8 +2,14 @@ openmediavault-nvidiamanagement (8.0.0) stable; urgency=low
 
   * First release: System > NVIDIA GPU shows each card's status, the
     programs using it and the container each one runs in, and health
-    checks for the driver and kernel. Dashboard widgets for load, memory,
-    temperature and GPU programs. Notifications for high temperature,
-    GPU errors (Xid) and a driver missing for a kernel.
+    checks for the driver and kernel. Load, encoder and decoder show the
+    peak and average of the last seconds, so short bursts still show.
+  * Driver page: Install driver adds NVIDIA's package source and installs
+    NVIDIA's driver (GTX 16, RTX 20 and newer), built for every installed
+    kernel, and undoes its changes if NVIDIA's tool does not support the
+    card. Remove driver takes it away again.
+  * Dashboard widgets for load, memory, temperature and GPU programs.
+    Notifications for high temperature, GPU errors (Xid) and a driver
+    missing for a kernel.
 
- -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Fri, 04 Dec 2026 12:00:00 +1100
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 08 Dec 2026 12:00:00 +1100

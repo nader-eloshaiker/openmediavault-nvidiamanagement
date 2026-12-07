@@ -4,7 +4,7 @@ An [openmediavault](https://www.openmediavault.org/) 8 plugin that shows what yo
 
 It works with any NVIDIA card the driver supports, in any box, not only QNAP models.
 
-> **Status:** the next release adds **Install driver** and **Remove driver**: NVIDIA's driver with one click, no shell. Tested on one NAS so far. Not in OMV-Extras. Email notifications are built but not yet tested on real hardware.
+> **Status:** first release (8.0.0). Not in OMV-Extras yet: install it from the `.deb` below. Tested on one NAS so far.
 
 ## What you get
 
