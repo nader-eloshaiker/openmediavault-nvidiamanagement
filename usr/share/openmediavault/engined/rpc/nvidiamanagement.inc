@@ -511,7 +511,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 					(string)($card['name'] ?? ""), (string)($card['id'] ?? "")));
 		}
 		$add(gettext("Supported cards"), "info",
-			gettext("GTX 16, RTX 20 and newer. Click \"NVIDIA's list\" to look up your card's hardware ID. NVIDIA's own tool checks the card when you click Install driver; if it is not supported, the plugin undoes its changes."));
+			gettext("GTX 16, RTX 20 and newer. To look up your card's hardware ID, click the link icon above the table: it opens NVIDIA's list of supported cards. NVIDIA's own tool checks the card when you click Install driver; if it is not supported, the plugin undoes its changes."));
 		$status = $this->readStatus();
 		$loaded = $this->check($status, "driver_loaded");
 		$version = (($loaded['state'] ?? "") === "ok") ?
@@ -535,6 +535,36 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		default:
 			$add(gettext("Driver"), "info", gettext("Not installed."));
 		}
+		// One row for each button, so that the page says which button
+		// can work before it is clicked: OMV can only switch a table
+		// button on or off from the selected rows, not from the data.
+		$blocked = !empty($plan['blockers']);
+		switch ($plan['state'] ?? "") {
+		case "none":
+			$add(gettext("Install driver"), $blocked ? "error" : "ok", $blocked ?
+				gettext("Not possible yet: see the rows marked \"In the way\" below.") :
+				gettext("Ready. Click Install driver."));
+			$add(gettext("Remove driver"), "info",
+				gettext("Not available: no driver is installed."));
+			break;
+		case "ours":
+			$add(gettext("Install driver"), "info",
+				gettext("Not needed: this plugin installed the driver."));
+			$add(gettext("Remove driver"), "ok",
+				gettext("Available. Removes the driver and package source that this plugin installed."));
+			break;
+		case "ours_incomplete":
+			$add(gettext("Install driver"), "info",
+				gettext("Not available until you click Remove driver to clean up."));
+			$add(gettext("Remove driver"), "warning",
+				gettext("Click Remove driver to clean up the install that did not finish."));
+			break;
+		default:
+			$add(gettext("Install driver"), "info",
+				gettext("Not available: a driver is already installed another way."));
+			$add(gettext("Remove driver"), "info",
+				gettext("Not available: this plugin did not install the driver."));
+		}
 		foreach ($plan['kernels'] ?? [] as $kernel) {
 			$name = sprintf($kernel['running'] ? gettext("Kernel %s (running)") :
 				gettext("Kernel %s"), (string)($kernel['kernel'] ?? ""));
@@ -547,11 +577,6 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 					"missing" => gettext("No driver, and the files to build one are not available.")
 				][$kernel['headers'] ?? "missing"] ?? "");
 			}
-		}
-		if (in_array($plan['state'] ?? "", ["none"], TRUE)) {
-			$add(gettext("Install"), empty($plan['blockers']) ? "ok" : "error",
-				empty($plan['blockers']) ? gettext("Ready. Click Install driver.") :
-				gettext("Not possible yet. See below."));
 		}
 		foreach ($plan['blockers'] ?? [] as $blocker) {
 			if (in_array($blocker['id'] ?? "", ["installed", "other_driver"], TRUE)) {

@@ -194,6 +194,7 @@ data:
             - type: button
               text: _("Install driver")
               icon: mdi:download
+              tooltip: _("Works only when the \"Install driver\" row says Ready")
               confirmationDialogConfig:
                 template: confirmation
                 title: _("Install the NVIDIA driver")
@@ -214,6 +215,7 @@ data:
             - type: button
               text: _("Remove driver")
               icon: mdi:delete
+              tooltip: _("Works only for a driver this plugin installed")
               confirmationDialogConfig:
                 template: confirmation-danger
                 title: _("Remove the NVIDIA driver")
