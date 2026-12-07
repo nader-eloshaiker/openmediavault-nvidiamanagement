@@ -106,7 +106,7 @@ data:
       - type: datatable
         label: _("Health")
         config:
-          autoReload: 60000
+          autoReload: 5000
           hasSearchField: false
           hasFooter: false
           selectionType: none
@@ -145,7 +145,7 @@ data:
       - type: datatable
         label: _("GPU errors")
         config:
-          autoReload: 30000
+          autoReload: 5000
           hasSearchField: false
           hasFooter: false
           selectionType: none
@@ -176,25 +176,70 @@ data:
             - name: _("Kernel message")
               prop: text
               flexGrow: 3
-      - type: datatable
+      - type: form
         label: _("Driver")
         config:
-          hasSearchField: false
-          hasFooter: false
-          selectionType: none
-          limit: 0
-          sorters: []
-          stateId: 77618b8d-1457-4bd9-a3d1-01198af37487
-          store:
-            proxy:
-              service: NvidiaManagement
-              get:
-                method: getDriver
-          actions:
-            - type: button
-              text: _("Install driver")
-              icon: mdi:download
-              tooltip: _("Works only when the Install driver row in the table says Ready")
+          # A form, not a table: only form buttons can be switched off
+          # from the loaded data. Reloads so that the buttons follow an
+          # install or a remove without leaving the page.
+          autoReload: 10000
+          request:
+            service: NvidiaManagement
+            get:
+              method: getDriver
+          fields:
+            - type: hidden
+              name: caninstall
+              submitValue: false
+            - type: hidden
+              name: canremove
+              submitValue: false
+            - type: datatable
+              name: rows
+              label: _("Driver check")
+              submitValue: false
+              hasActionBar: false
+              hasSearchField: false
+              hasFooter: false
+              selectionType: none
+              limit: 0
+              sorters: []
+              stateId: 5d276799-3dac-4b06-9ce7-b97332b375d2
+              columns:
+                - name: _("Item")
+                  prop: item
+                  flexGrow: 1
+                  sortable: false
+                - name: _("State")
+                  prop: state
+                  flexGrow: 1
+                  sortable: false
+                  cellTemplateName: chip
+                  cellTemplateConfig:
+                    map:
+                      ok:
+                        value: _("Good")
+                        class: omv-background-color-pair-success
+                      warning:
+                        value: _("Warning")
+                        class: omv-background-color-pair-warning
+                      error:
+                        value: _("Problem")
+                        class: omv-background-color-pair-error
+                      info:
+                        value: _("Information")
+                        class: omv-background-color-pair-gray
+                - name: _("Details")
+                  prop: detail
+                  flexGrow: 4
+                  sortable: false
+          buttons:
+            - text: _("Install driver")
+              disabled: true
+              enabledConstraint:
+                operator: truthy
+                arg0:
+                  prop: caninstall
               confirmationDialogConfig:
                 template: confirmation
                 title: _("Install the NVIDIA driver")
@@ -211,11 +256,12 @@ data:
                     request:
                       service: NvidiaManagement
                       method: installDriver
-                  successUrl: /system/nvidiamanagement
-            - type: button
-              text: _("Remove driver")
-              icon: mdi:delete
-              tooltip: _("Works only for a driver this plugin installed")
+            - text: _("Remove driver")
+              disabled: true
+              enabledConstraint:
+                operator: truthy
+                arg0:
+                  prop: canremove
               confirmationDialogConfig:
                 template: confirmation-danger
                 title: _("Remove the NVIDIA driver")
@@ -232,41 +278,10 @@ data:
                     request:
                       service: NvidiaManagement
                       method: removeDriver
-                  successUrl: /system/nvidiamanagement
-            - type: iconButton
-              icon: mdi:open-in-new
-              tooltip: _("NVIDIA's list of supported cards")
+            - text: _("Supported cards")
               execute:
                 type: url
                 url: '/externalRedirect/{{ "https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus" | encodeuricomponent }}'
-          columns:
-            - name: _("Item")
-              prop: item
-              flexGrow: 1
-              sortable: false
-            - name: _("State")
-              prop: state
-              flexGrow: 1
-              sortable: false
-              cellTemplateName: chip
-              cellTemplateConfig:
-                map:
-                  ok:
-                    value: _("Good")
-                    class: omv-background-color-pair-success
-                  warning:
-                    value: _("Warning")
-                    class: omv-background-color-pair-warning
-                  error:
-                    value: _("Problem")
-                    class: omv-background-color-pair-error
-                  info:
-                    value: _("Information")
-                    class: omv-background-color-pair-gray
-            - name: _("Details")
-              prop: detail
-              flexGrow: 4
-              sortable: false
       - type: form
         label: _("Notifications")
         config:

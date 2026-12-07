@@ -495,7 +495,10 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 	}
 
 	/**
-	 * Driver tab: rows {item, state, detail}. Everything comes from
+	 * Driver tab (a form): {rows, caninstall, canremove}. rows are
+	 * {item, state, detail} for its table; the two flags switch the
+	 * Install driver and Remove driver buttons on or off, with the same
+	 * rules installDriver and removeDriver check. Everything comes from
 	 * `nvidiamgmt-driver plan`, which only reads. The plugin makes no
 	 * judgement about the cards: it names them and links to NVIDIA's list,
 	 * and NVIDIA's own tool decides when the owner clicks Install.
@@ -514,7 +517,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 					(string)($card['name'] ?? ""), (string)($card['id'] ?? "")));
 		}
 		$add(gettext("Supported cards"), "info",
-			gettext("GTX 16, RTX 20 and newer. To look up your card's hardware ID, click the link icon above the table: it opens NVIDIA's list of supported cards. NVIDIA's own tool checks the card when you click Install driver; if it is not supported, the plugin undoes its changes."));
+			gettext("GTX 16, RTX 20 and newer. To look up your card's hardware ID, click Supported cards below the table: it opens NVIDIA's list. NVIDIA's own tool checks the card when you click Install driver; if it is not supported, the plugin undoes its changes."));
 		$status = $this->readStatus();
 		$loaded = $this->check($status, "driver_loaded");
 		$version = (($loaded['state'] ?? "") === "ok") ?
@@ -540,9 +543,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 				gettext("Not installed.") :
 				gettext("Not installed. The removed driver stays in use until the NAS restarts: user menu (top right) > Reboot."));
 		}
-		// One row for each button, so that the page says which button
-		// can work before it is clicked: OMV can only switch a table
-		// button on or off from the selected rows, not from the data.
+		// One row for each button: a greyed-out button does not say why.
 		$blocked = !empty($plan['blockers']);
 		switch ($plan['state'] ?? "") {
 		case "none":
@@ -592,7 +593,12 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		foreach ($plan['warnings'] ?? [] as $warning) {
 			$add(gettext("Note"), "warning", $this->driverText($warning));
 		}
-		return $rows;
+		$state = $plan['state'] ?? "";
+		return [
+			"rows" => $rows,
+			"caninstall" => $state === "none" && empty($plan['blockers']),
+			"canremove" => in_array($state, ["ours", "ours_incomplete"], TRUE)
+		];
 	}
 
 	/**

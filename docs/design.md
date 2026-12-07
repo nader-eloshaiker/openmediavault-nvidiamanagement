@@ -218,7 +218,7 @@ All the "get" methods read `status.json` and treat it as stale after 3 intervals
 
 | Method | Notes |
 |-|-|
-| `getDriver` | read-only: the cards (name from the PCI ID database, hardware ID), a link to NVIDIA's list of supported cards, what is installed and where from, what is in the way (in words) |
+| `getDriver` | read-only, `{rows, caninstall, canremove}`: the cards (name from the PCI ID database, hardware ID), a link to NVIDIA's list of supported cards, what is installed and where from, what is in the way (in words) |
 | `installDriver` | background task, no parameters; refuses if `getDriver` lists anything in the way; runs `nvidiamgmt-driver install` (section 9) |
 | `removeDriver` | background task; only for a driver this plugin installed |
 
@@ -231,12 +231,14 @@ Navigation: **System › NVIDIA GPU** (`system.nvidiamanagement`, icon `mdi:expa
 | Overview | datatable, reload 5 s | one bar per reading (from `getOverview`). OMV 8 has no page type that shows dashboard widgets, so bars in a datatable are the closest built-in way to a visual page. |
 | Details | datatable, reload 5 s | GPU, group, property, value; the value is a `shapeShifter` cell, so readings with a level (load, memory used, temperature, fan, power drawn, clock speeds, video engines) are bars and the rest plain text. Groups: Card, Driver, Load, Memory, Temperature, Power, Clocks, PCIe link, Video engines, Throttling. Throttle reasons in words ("Idle", "Power limit", "Too hot", "Thermal slowdown (hardware)"). |
 | Programs | datatable, reload 5 s | program, runs in (container, or "Host" with its service), compose project, GPU memory, GPU, PID |
-| Health | datatable, reload 60 s | the checks of 4.4, each with a coloured state and a one-line fix in plain words |
-| GPU errors | datatable, reload 30 s | recent Xid errors of this boot: time, GPU, number, kind, meaning, kernel message |
+| Health | datatable, reload 5 s | the checks of 4.4, each with a coloured state and a one-line fix in plain words |
+| GPU errors | datatable, reload 5 s | recent Xid errors of this boot: time, GPU, number, kind, meaning, kernel message |
 | Notifications | form | interval, the three notification switches, temperature margin with the card's thresholds shown read-only, and a link to System › Notification. |
 | Settings | form | **phase 2** |
 | Containers | datatable + form | **phase 3** |
-| Driver | datatable + buttons | **phase 4**: each card's name and hardware ID, what is installed and from where, each kernel, anything in the way, and one row for each button that says whether it can work now and why (OMV switches table buttons on or off only from selected rows, so the buttons stay clickable and the server refuses with the same words); **Install driver** and **Remove driver** buttons and a link icon to NVIDIA's list of supported cards (section 9) |
+| Driver | form with a table + buttons | **phase 4**: a table of each card's name and hardware ID, what is installed and from where, each kernel, anything in the way, and one row for each button that says whether it can work now and why; **Install driver**, **Remove driver** and **Supported cards** (NVIDIA's list) buttons (section 9). A form, not a datatable page: OMV switches table buttons on or off only from the selected rows, while form buttons follow the loaded data (`enabledConstraint` on `caninstall` and `canremove` from `getDriver`). It reloads every 10 s (`getDriver` takes about 0.2 s) so the buttons follow an install or a remove; the server still refuses with the same rules. |
+
+Every table reloads at least every 10 s, for a reason beyond fresh data: OMV draws a tab's content when the tab opens, while it still slides in, and a table measures its columns then. They come out a few pixels wide and stay so until the table reloads or the window is resized (seen on OMV 8.8 with every tab after the first). A reload measures them again. OMV's routed tabs would avoid it, but YAML routes cannot nest under a tabs page.
 
 Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not clash with nvidiastats):
 
