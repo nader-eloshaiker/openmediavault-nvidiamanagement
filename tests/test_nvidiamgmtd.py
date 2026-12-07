@@ -289,10 +289,36 @@ class DriverChecks(unittest.TestCase):
 
     def test_running_kernel_without_module(self):
         self.kernel(self.RUNNING, module=False)
+        self.put("usr/lib/x86_64-linux-gnu/libnvidia-ml.so.620.70.10")
         checks = self.by_id()
         self.assertEqual(checks["driver_loaded"]["state"], "error")
         self.assertEqual(checks["running_kernel"]["state"], "error")
         self.assertNotIn("version_match", checks)
+
+    def test_no_driver_installed(self):
+        # A NAS before Install driver: one plain row, not a list of
+        # failures, even with nouveau loaded.
+        self.kernel(self.RUNNING, module=False)
+        self.kernel(self.OTHER, module=False)
+        self.put("sys/module/nouveau/refcnt", "0\n")
+        checks = nv.driver_checks(self.RUNNING, self.root)
+        self.assertEqual(checks, [{"id": "driver_installed",
+                                   "state": "warning",
+                                   "data": {"loaded": False}}])
+
+    def test_removed_but_still_loaded(self):
+        self.kernel(self.RUNNING, module=False)
+        self.loaded()
+        checks = nv.driver_checks(self.RUNNING, self.root)
+        self.assertEqual([c["id"] for c in checks], ["driver_installed"])
+        self.assertTrue(checks[0]["data"]["loaded"])
+
+    def test_module_for_another_kernel_counts_as_installed(self):
+        self.kernel(self.RUNNING, module=False)
+        self.kernel(self.OTHER)
+        checks = self.by_id()
+        self.assertNotIn("driver_installed", checks)
+        self.assertEqual(checks["running_kernel"]["state"], "error")
 
     def test_version_mismatch_after_upgrade(self):
         self.kernel(self.RUNNING)
@@ -302,6 +328,7 @@ class DriverChecks(unittest.TestCase):
 
     def test_secure_boot_and_conflicts(self):
         self.kernel(self.RUNNING, module=False)
+        self.put("usr/lib/x86_64-linux-gnu/libnvidia-ml.so.620.70.10")
         self.put(nv.SECURE_BOOT_VAR.replace("/", os.sep))
         with open(os.path.join(self.root, nv.SECURE_BOOT_VAR), "wb") as f:
             f.write(b"\x06\x00\x00\x00\x01")
@@ -518,6 +545,13 @@ class NotifierRules(unittest.TestCase):
         n2 = self.notifier(state=n.state, boot="boot-2")
         n2.update(self.status(), check, [], 3)
         self.assertEqual(len(self.mails()), 1)
+
+    def test_no_mail_without_a_driver(self):
+        check = [{"id": "driver_installed", "state": "warning",
+                  "data": {"loaded": False}}]
+        n = self.notifier()
+        n.update(self.status(error="not_loaded"), check, [], 1)
+        self.assertEqual(self.mails(), [])
 
     def test_missing_kernel_once_ever(self):
         check = [{"id": "other_kernels", "state": "warning",

@@ -475,6 +475,15 @@ def driver_checks(kernel, root="/", smi_driver=None):
     proc_version = _read(os.path.join(root, "proc", "driver", "nvidia",
                                       "version")) or ""
     library = smi_driver or library_version(root)
+    kernels = installed_kernels(root)
+    running = has_nvidia_module(root, kernel)
+    if not (library or running or
+            any(has_nvidia_module(root, k) for k in kernels)):
+        # No NVIDIA driver at all (not yet installed, or just removed and
+        # still loaded until the restart): one plain row instead of a list
+        # of failures, and nothing for the notifications to report.
+        return [{"id": "driver_installed", "state": "warning",
+                 "data": {"loaded": loaded}}]
     checks.append({"id": "driver_loaded", "state": "ok" if loaded else "error",
                    "data": {"version": clean_text(module_version, 32),
                             "open": "Open Kernel Module" in proc_version
@@ -484,8 +493,6 @@ def driver_checks(kernel, root="/", smi_driver=None):
                        "state": "ok" if module_version == library else "error",
                        "data": {"module": clean_text(module_version, 32),
                                 "library": clean_text(library, 32)}})
-    kernels = installed_kernels(root)
-    running = has_nvidia_module(root, kernel)
     checks.append({"id": "running_kernel",
                    "state": "ok" if running else "error",
                    "data": {"kernel": clean_text(kernel, 100)}})

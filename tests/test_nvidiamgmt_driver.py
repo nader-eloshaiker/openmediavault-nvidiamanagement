@@ -219,7 +219,15 @@ class Plan(Base):
         self.assertEqual(p["link"], drv.LINK)
         self.assertEqual(p["kernels"][0]["headers"], "installed")
         self.assertFalse(p["kernels"][0]["module"])
+        self.assertFalse(p["loaded"])
         json.dumps(p)
+
+    def test_removed_driver_still_loaded(self):
+        # After Remove driver and before the restart.
+        self.nas.write("sys/module/nvidia/version", "620.70.10\n")
+        p = self.plan()
+        self.assertEqual(p["state"], "none")
+        self.assertTrue(p["loaded"])
 
     def test_only_nvidia_display_devices(self):
         self.nas.add_card("0000:01:00.1", "0x10fa", klass="0x040300")

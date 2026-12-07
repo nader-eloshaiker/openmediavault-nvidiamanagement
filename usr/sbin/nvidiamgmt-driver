@@ -388,6 +388,7 @@ def plan(system):
                                               k["kernel"])}})
     return {"version": 1, "state": state, "cards": cards, "link": LINK,
             "kernels": kernels, "secure_boot": secure,
+            "loaded": os.path.isdir(system.path("sys/module/nvidia")),
             "free_mb": free // 2 ** 20, "blockers": blockers,
             "warnings": warnings,
             "record": {"started": record.get("started"),

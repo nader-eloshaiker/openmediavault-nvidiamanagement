@@ -119,6 +119,7 @@ A process that exits between the `nvidia-smi` call and the `/proc` read is shown
 
 Answers "will the GPU still work after the next reboot or kernel update?" without root:
 
+- **No driver at all** (no `libnvidia-ml.so.*` and no `nvidia.ko*` for any installed kernel): one row, "Not installed. To install it, go to the Driver tab.", instead of the checks below, and nothing for the notifications to send. On a NAS before Install driver, the checks below would only show failures with the wrong advice (install headers, block `nouveau`). If the module is still loaded (Remove driver, before the restart), the row says to restart.
 - Running kernel `uname -r`; whether `/sys/module/nvidia` exists; the loaded module's version (`/sys/module/nvidia/version`) against the user-space driver's version (from `nvidia-smi`, or the `libnvidia-ml.so.*` file name when `nvidia-smi` fails). A mismatch is the classic "driver/library version mismatch" after an upgrade without a reboot.
 - For every installed kernel in `/lib/modules/*`: is there an `nvidia.ko*` (DKMS puts it in `updates/dkms/`)? An installed kernel without one means the GPU will be gone after rebooting into it. This catches the common Proxmox-kernel case (new `proxmox-kernel-*` installed, headers missing, DKMS build skipped).
 - Which kernel flavour (Debian or Proxmox) and whether matching headers are installed (`dpkg-query`).

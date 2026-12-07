@@ -450,7 +450,8 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		$rows = [];
 		$problem = $this->problemText($status);
 		$rows[] = ["check" => gettext("Monitoring"),
-			"state" => $problem === "" ? "ok" : (empty($status) ? "warning" : "error"),
+			"state" => $problem === "" ? "ok" : ((empty($status) ||
+				!empty($this->check($status, "driver_installed"))) ? "warning" : "error"),
 			"detail" => $problem === "" ? sprintf(gettext("Reading every %d seconds."),
 				$status['interval'] ?? 0) : $problem];
 		foreach ($status['checks'] ?? [] as $check) {
@@ -533,7 +534,9 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 				gettext("Installed another way (by hand, NVIDIA's installer or NVIDIA's package source). This plugin leaves it alone."));
 			break;
 		default:
-			$add(gettext("Driver"), "info", gettext("Not installed."));
+			$add(gettext("Driver"), "info", empty($plan['loaded']) ?
+				gettext("Not installed.") :
+				gettext("Not installed. The removed driver stays in use until the NAS restarts: user menu (top right) > Reboot."));
 		}
 		// One row for each button, so that the page says which button
 		// can work before it is clicked: OMV can only switch a table
@@ -724,7 +727,9 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		}
 		switch ($status['error'] ?? NULL) {
 		case "not_loaded":
-			return gettext("The NVIDIA driver is not loaded. See the Health tab.");
+			return empty($this->check($status, "driver_installed")) ?
+				gettext("The NVIDIA driver is not loaded. See the Health tab.") :
+				gettext("No NVIDIA driver is installed. See the Driver tab.");
 		case "smi_failed":
 			return sprintf(gettext("The GPU does not answer: %s"),
 				$status['error_text'] ?? "");
@@ -749,6 +754,12 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 			TRUE) ? $check['state'] : "info";
 		$ok = $state === "ok";
 		switch ($check['id'] ?? "") {
+		case "driver_installed":
+			$name = gettext("NVIDIA driver");
+			$detail = empty($data['loaded']) ?
+				gettext("Not installed. To install it, go to the Driver tab.") :
+				gettext("Removed. It stays in use until the NAS restarts: user menu (top right) > Reboot.");
+			break;
 		case "driver_loaded":
 			$name = gettext("NVIDIA driver");
 			$detail = $ok ? sprintf(gettext("Loaded, version %s."), $data['version'] ?? "?") :
@@ -793,7 +804,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		case "conflicts":
 			$name = gettext("Conflicting drivers");
 			$detail = $ok ? gettext("None loaded.") :
-				sprintf(gettext("%s is loaded alongside the NVIDIA driver. NVIDIA recommends blocking it (a blacklist file in /etc/modprobe.d)."),
+				sprintf(gettext("Also loaded: %s. These older drivers for NVIDIA cards can get in the way of NVIDIA's driver. NVIDIA recommends blocking them (a blacklist file in /etc/modprobe.d)."),
 					implode(", ", $data['modules'] ?? []));
 			break;
 		case "persistence":
