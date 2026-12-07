@@ -194,7 +194,7 @@ data:
             - type: button
               text: _("Install driver")
               icon: mdi:download
-              tooltip: _("Works only when the \"Install driver\" row says Ready")
+              tooltip: _("Works only when the Install driver row in the table says Ready")
               confirmationDialogConfig:
                 template: confirmation
                 title: _("Install the NVIDIA driver")
