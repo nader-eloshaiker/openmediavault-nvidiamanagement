@@ -1,6 +1,6 @@
 # openmediavault-nvidiamanagement: design
 
-Status: approved 2026-12-04; phase 1 built and tested on the reference test NAS. Repository `omv-plugin-nvidiamanagement`, Debian package `openmediavault-nvidiamanagement`, OMV 8 (Debian 13 trixie).
+Status: approved 2026-12-04; phase 1 built and tested on the reference test NAS. Repository and Debian package `openmediavault-nvidiamanagement`, OMV 8 (Debian 13 trixie).
 
 The plugin shows and manages NVIDIA GPUs in openmediavault. Phase 1 is status and visibility; phases 2 to 4 are designed here so phase 1 does not paint us into a corner, but only phase 1 gets built until the owner says otherwise.
 

@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: openmediavault-nvidiamanagement
-Source: https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement
+Source: https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement
 
 Files: *
 Copyright: 2026 Nader Eloshaiker

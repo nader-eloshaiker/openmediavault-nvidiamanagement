@@ -1,6 +1,6 @@
 [Unit]
 Description=NVIDIA GPU monitor (openmediavault-nvidiamanagement)
-Documentation=https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement
+Documentation=https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement
 ConditionPathExists=/etc/nvidiamgmtd/nvidiamgmtd.json
 After=systemd-modules-load.service nvidia-persistenced.service
 

@@ -28,7 +28,7 @@ LICENSE
 .gitattributes
 '
 FORK_REPO=OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement
-OWN_REPO=nader-eloshaiker/omv-plugin-nvidiamanagement
+OWN_REPO=nader-eloshaiker/openmediavault-nvidiamanagement
 # Commits by these authors are ours: our release commits on the fork, and
 # the commits that once sent it the whole repository.
 OUR_EMAILS="1904325+nader-eloshaiker@users.noreply.github.com"

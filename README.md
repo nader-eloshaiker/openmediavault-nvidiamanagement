@@ -32,7 +32,7 @@ It works with any NVIDIA card the driver supports, in any box, not only QNAP mod
 
 ## Install
 
-The plugin is not in OMV-Extras. Download the `.deb` from the [latest release](https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement/releases/latest), copy it to the NAS and install it from a shell there:
+The plugin is not in OMV-Extras. Download the `.deb` from the [latest release](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/releases/latest), copy it to the NAS and install it from a shell there:
 
 ```sh
 apt install ./openmediavault-nvidiamanagement_8.0.0_all.deb
@@ -49,7 +49,7 @@ Being honest about the limits of the NVIDIA driver on a NAS without a screen:
 - **Readings every few seconds** (5 to 60, your choice), so very short spikes in between are not seen.
 - **No history graphs** yet.
 
-Later phases (not built yet) may add the settings the driver allows without a desktop (power limit, persistence mode, compute mode), help with giving containers a GPU, and a button that installs NVIDIA's driver from NVIDIA's own package source (GTX 16, RTX 20 and newer cards). See the [design](https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement/blob/main/docs/design.md).
+Later phases (not built yet) may add the settings the driver allows without a desktop (power limit, persistence mode, compute mode), help with giving containers a GPU, and a button that installs NVIDIA's driver from NVIDIA's own package source (GTX 16, RTX 20 and newer cards). See the [design](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/blob/main/docs/design.md).
 
 ## Security
 
@@ -59,4 +59,4 @@ Later phases (not built yet) may add the settings the driver allows without a de
 
 ## Licence
 
-GPL-3.0-or-later. See [LICENSE](https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement/blob/main/LICENSE).
+GPL-3.0-or-later. See [LICENSE](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/blob/main/LICENSE).

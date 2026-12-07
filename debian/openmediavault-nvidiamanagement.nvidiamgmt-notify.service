@@ -1,6 +1,6 @@
 [Unit]
 Description=Send NVIDIA GPU notifications (openmediavault-nvidiamanagement)
-Documentation=https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement
+Documentation=https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement
 
 [Service]
 Type=oneshot

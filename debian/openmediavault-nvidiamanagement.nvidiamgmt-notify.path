@@ -1,6 +1,6 @@
 [Unit]
 Description=Watch for NVIDIA GPU notifications to send (openmediavault-nvidiamanagement)
-Documentation=https://github.com/nader-eloshaiker/omv-plugin-nvidiamanagement
+Documentation=https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement
 
 [Path]
 DirectoryNotEmpty=/run/nvidiamgmtd/outbox
