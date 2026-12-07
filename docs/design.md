@@ -216,8 +216,8 @@ All the "get" methods read `status.json` and treat it as stale after 3 intervals
 
 | Method | Notes |
 |-|-|
-| `getDriverPlan` | read-only: the cards (name from the PCI ID database, hardware ID), a link to NVIDIA's list of supported cards, what is installed and where from, what is in the way (in words) |
-| `installDriver` | background task, no parameters; refuses if `getDriverPlan` lists anything in the way; runs `nvidiamgmt-driver install` (section 9) |
+| `getDriver` | read-only: the cards (name from the PCI ID database, hardware ID), a link to NVIDIA's list of supported cards, what is installed and where from, what is in the way (in words) |
+| `installDriver` | background task, no parameters; refuses if `getDriver` lists anything in the way; runs `nvidiamgmt-driver install` (section 9) |
 | `removeDriver` | background task; only for a driver this plugin installed |
 
 ## 7. Pages and widgets
@@ -234,7 +234,7 @@ Navigation: **System › NVIDIA GPU** (`system.nvidiamanagement`, icon `mdi:expa
 | Notifications | form | interval, the three notification switches, temperature margin with the card's thresholds shown read-only, and a link to System › Notification. |
 | Settings | form | **phase 2** |
 | Containers | datatable + form | **phase 3** |
-| Driver | datatable + buttons | **phase 4**: each card's name and hardware ID, what is installed and from where, each kernel, anything in the way; **Install driver** and **Remove driver** buttons and a link to NVIDIA's list of supported cards (section 9) |
+| Driver | datatable + buttons | **phase 4**: each card's name and hardware ID, what is installed and from where, each kernel, anything in the way, and one row for each button that says whether it can work now and why (OMV switches table buttons on or off only from selected rows, so the buttons stay clickable and the server refuses with the same words); **Install driver** and **Remove driver** buttons and a link icon to NVIDIA's list of supported cards (section 9) |
 
 Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not clash with nvidiastats):
 
@@ -329,7 +329,7 @@ DKMS signs the module with its own key (`/var/lib/dkms/mok.key`), but that key m
 
 ### How it is built
 
-- RPC methods (section 6): `getDriverPlan` (read-only: the cards with name and hardware ID, what is installed and where from, anything in the way, in words), `installDriver` and `removeDriver` (background tasks). None takes a parameter: packages, URL, checksum and file contents come from the plugin's code and the detected hardware, never from the browser.
+- RPC methods (section 6): `getDriver` (read-only: the cards with name and hardware ID, what is installed and where from, anything in the way, in words), `installDriver` and `removeDriver` (background tasks). None takes a parameter: packages, URL, checksum and file contents come from the plugin's code and the detected hardware, never from the browser.
 - The work is done by a root helper, `/usr/sbin/nvidiamgmt-driver plan|install|remove`, started by engined with fixed arguments (each one through `escapeshellarg()`), so it can be unit-tested without OMV. It takes a lock, refuses to run twice, downloads only into a directory it creates with `mktemp -d` under `/var/cache/openmediavault-nvidiamanagement/` (0700 root, removed afterwards), and writes its record to `/var/lib/openmediavault-nvidiamanagement/` (0700 root) only after a successful install.
 - The monitoring daemon stays as it is: unprivileged, never changes anything.
 
