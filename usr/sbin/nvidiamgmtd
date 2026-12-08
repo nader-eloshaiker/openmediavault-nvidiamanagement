@@ -265,14 +265,20 @@ def parse_smi(xml_text):
 
 # Container runtimes by their cgroup path. Only the runtime and the hex
 # ID are kept; the web UI turns IDs into names. Order matters: the first
-# match wins.
+# match wins. Every pattern is anchored at a slice only root can create: a
+# user can name a scope of their own docker-<id>.scope under /user.slice,
+# which must not pass for that container.
 _CONTAINER_PATTERNS = [
     # Docker, systemd cgroup driver: /system.slice/docker-<id>.scope
-    ("docker", re.compile(r"/docker-([0-9a-f]{64})\.scope(?:/|$)")),
+    ("docker", re.compile(r"^/system\.slice/docker-([0-9a-f]{64})\.scope"
+                          r"(?:/|$)")),
     # Podman (root): /machine.slice/libpod-<id>.scope[/container]
-    ("podman", re.compile(r"/libpod-([0-9a-f]{64})\.scope(?:/|$)")),
-    # containerd under Kubernetes (k3s): .../cri-containerd-<id>.scope
-    ("kubernetes", re.compile(r"/cri-containerd-([0-9a-f]{64})\.scope(?:/|$)")),
+    ("podman", re.compile(r"^/machine\.slice/libpod-([0-9a-f]{64})\.scope"
+                          r"(?:/|$)")),
+    # containerd under Kubernetes (k3s):
+    # /kubepods.slice/.../cri-containerd-<id>.scope
+    ("kubernetes", re.compile(r"^/kubepods\.slice/(?:[^/]+/)*"
+                              r"cri-containerd-([0-9a-f]{64})\.scope(?:/|$)")),
     # Kubernetes, cgroupfs driver: /kubepods/<qos>/pod<uid>/<id>
     ("kubernetes", re.compile(r"^/kubepods/(?:[a-z]+/)?pod[0-9a-f_-]+/"
                               r"([0-9a-f]{64})(?:/|$)")),

@@ -177,6 +177,16 @@ class Containers(unittest.TestCase):
                      "garbage", ""):
             self.assertEqual(nv.container_of(text)["runtime"], "host", text)
 
+    def test_user_scopes_do_not_pass_for_containers(self):
+        # systemd-run --user --scope --unit=docker-<id> gives this path; it
+        # must not borrow the name of the real container with that ID.
+        user = "/user.slice/user-1000.slice/user@1000.service/app.slice/"
+        for name in ("docker-%s.scope", "libpod-%s.scope",
+                     "cri-containerd-%s.scope"):
+            self.assertEqual(
+                nv.container_of("0::" + user + name % ID + "\n"),
+                {"runtime": "host", "id": "user@1000.service"}, name)
+
     def test_process_container_reads_proc(self):
         import tempfile
         with tempfile.TemporaryDirectory() as root:

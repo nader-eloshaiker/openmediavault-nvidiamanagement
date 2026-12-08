@@ -106,13 +106,15 @@ For each process `nvidia-smi` reports, the daemon reads `/proc/<pid>/cgroup` (wo
 
 | Runtime | cgroup v2 path (systemd driver) | Pattern |
 |-|-|-|
-| Docker | `/system.slice/docker-<64 hex>.scope` | `docker-([0-9a-f]{64})\.scope` |
-| Podman (root) | `/machine.slice/libpod-<64 hex>.scope` | `libpod-([0-9a-f]{64})\.scope` |
-| containerd / k3s | `/kubepods.slice/.../cri-containerd-<64 hex>.scope` | `cri-containerd-([0-9a-f]{64})\.scope` |
+| Docker | `/system.slice/docker-<64 hex>.scope` | `^/system\.slice/docker-([0-9a-f]{64})\.scope` |
+| Podman (root) | `/machine.slice/libpod-<64 hex>.scope` | `^/machine\.slice/libpod-([0-9a-f]{64})\.scope` |
+| containerd / k3s | `/kubepods.slice/.../cri-containerd-<64 hex>.scope` | `^/kubepods\.slice/.../cri-containerd-([0-9a-f]{64})\.scope` |
 | Docker, cgroupfs driver | `/docker/<64 hex>` | `/docker/([0-9a-f]{64})$` |
 | none | anything else | shown as "Host" with the systemd unit if it is a `.service` |
 
 The daemon stores only the runtime and the hex ID. The RPC (root) turns IDs into names with one `docker ps -a --no-trunc --format '{{json .}}'` (and `podman ps` if installed) per request, cached for 30 s; no ID from the page ever reaches a command. Compose project and service come from the container labels `com.docker.compose.project` and `com.docker.compose.service`. Kubernetes pods: shown as "Kubernetes pod <short id>" in phase 1; names via `crictl` when openmediavault-k8s support arrives (phase 3).
+
+Every pattern is anchored at a slice that only root can create. A local user can name a scope of their own `docker-<id>.scope` (`systemd-run --user --scope --unit=...`), and it lands under `/user.slice`; that process is shown as "Host" with its user service, not as the container whose ID it borrowed. Rootless Podman containers are shown the same way, since root's `podman` cannot name them anyway.
 
 A process that exits between the `nvidia-smi` call and the `/proc` read is shown as "ended".
 
