@@ -791,6 +791,23 @@ class SendMail(unittest.TestCase):
         self.assertEqual(os.listdir(self.outbox), [])
         self.assertTrue(os.path.isfile(self.config))   # the link's target
 
+    def test_directory_with_files_is_removed(self):
+        sub = os.path.join(self.outbox, "a-directory")
+        os.makedirs(os.path.join(sub, "deeper"))
+        with open(os.path.join(sub, "deeper", "x"), "w") as f:
+            f.write("x")
+        os.symlink(self.config, os.path.join(sub, "link"))
+        self.send()
+        self.assertEqual(os.listdir(self.outbox), [])
+        self.assertTrue(os.path.isfile(self.config))   # the link's target
+
+    def test_mails_per_run_are_limited(self):
+        for n in range(nv.MAX_MAILS_PER_RUN + 5):
+            self.queue("%d-1.json" % (n + 1), {"subject": "s", "body": "b"})
+        mail = self.send()
+        self.assertEqual(mail.count("To: root"), nv.MAX_MAILS_PER_RUN)
+        self.assertEqual(os.listdir(self.outbox), [])
+
     def test_linked_outbox_is_not_followed(self):
         import shutil
         elsewhere = os.path.join(self._tmp.name, "elsewhere")

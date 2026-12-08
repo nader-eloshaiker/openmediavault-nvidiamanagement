@@ -10,4 +10,15 @@ Type=oneshot
 ExecStart=/usr/sbin/nvidiamgmtd send-mail
 PrivateTmp=yes
 ProtectHome=yes
+# /var stays writable: postfix's postdrop writes its maildrop queue.
+# Stricter file and network limits need a mail test on a NAS first.
 ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native

@@ -39,6 +39,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import signal
 import socket
 import stat
@@ -72,6 +73,8 @@ MAX_XID_MAILS = 10
 COOL_SECONDS = 300
 FALLBACK_HOT = 85
 MAX_MAIL_FILE = 65536
+# Mails one run of `send-mail` sends at most; the daemon queues a few.
+MAX_MAILS_PER_RUN = 20
 DEFAULTS = {"interval": 10, "tempmargin": 5, "notify": False,
             "notifytemp": True, "notifyxid": True, "notifydriver": True}
 SMI_TIMEOUT = 10
@@ -1126,20 +1129,31 @@ def send_mail(outbox=OUTBOX_DIR, config_path=CONFIG_FILE, sendmail=SENDMAIL):
 
 
 def _remove(name, dfd):
-    """Remove an outbox entry; an empty directory too (unlink fails on
-    one with EISDIR on Linux, EPERM elsewhere)."""
+    """Remove an outbox entry, a directory too, with what is in it (unlink
+    fails on one with EISDIR on Linux, EPERM elsewhere). A directory left
+    behind would keep the outbox non-empty, and the path unit would start
+    again and again until systemd gives up on it."""
     try:
         os.unlink(name, dir_fd=dfd)
     except OSError:
         try:
-            os.rmdir(name, dir_fd=dfd)
+            if stat.S_ISDIR(os.lstat(name, dir_fd=dfd).st_mode):
+                # Works relative to open directories, never follows links.
+                shutil.rmtree(name, dir_fd=dfd, ignore_errors=True)
         except OSError:
             pass
 
 
 def _send_queued(dfd, config, sendmail):
     host = clean_text(socket.gethostname(), 64)
+    sent = dropped = 0
     for name in sorted(os.listdir(dfd)):
+        if sent >= MAX_MAILS_PER_RUN:
+            # The daemon never queues this many at once; whatever did is
+            # not worth a mailbox full. Removed, so the unit stops.
+            _remove(name, dfd)
+            dropped += 1
+            continue
         # Everything is removed, sent or not, so the path unit that
         # watches for a non-empty outbox does not start again and again.
         if not re.fullmatch(r"\d{1,20}-\d{1,9}\.json", name):
@@ -1169,12 +1183,16 @@ def _send_queued(dfd, config, sendmail):
         mail["To"] = "root"
         mail["Subject"] = "[%s] %s" % (host, subject)
         mail.set_content(body + "\n\n-- \nopenmediavault-nvidiamanagement\n")
+        sent += 1
         try:
             subprocess.run([sendmail, "-i", "--", "root"],
                            input=mail.as_bytes(), capture_output=True,
                            timeout=60, check=True)
         except (OSError, subprocess.SubprocessError) as e:
             log.warning("Cannot send a notification: %s", e)
+    if dropped:
+        log.warning("Dropped %d queued notifications over the limit of %d",
+                    dropped, MAX_MAILS_PER_RUN)
     return 0
 
 
