@@ -23,7 +23,8 @@ openmediavault-nvidiamanagement: an OpenMediaVault 8 plugin that shows and manag
 | `srv/salt/omv/deploy/nvidiamanagement/` | writes `/etc/nvidiamgmtd/nvidiamgmtd.json`, starts/stops the daemon and the mail path unit |
 | `usr/share/openmediavault/` | datamodels, RPC (`NvidiaManagement`), engine module, workbench pages (System › NVIDIA GPU) and dashboard widgets |
 | `debian/` | packaging; units `nvidiamgmtd.service`, `nvidiamgmt-notify.path`/`.service` |
-| `docs/design.md` | the design |
+| `docs/` | the website (GitHub Pages from `main /docs`, https://nader-eloshaiker.github.io/openmediavault-nvidiamanagement/); never sent to the fork. `docs/seo-notes.md` has its settings |
+| `docs/design.md` | the design (left out of the website) |
 | `docs/testing-driver-install.md` | how to test Install driver and Remove driver on real hardware before a release |
 | `tools/` | `nas-deploy.sh` (test NAS install), `upstream-release.sh` (release branch for an omv-extras fork) |
 | `MAINTAINING.md` | pull requests, releases, and the omv-extras fork |

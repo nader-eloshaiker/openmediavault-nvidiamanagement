@@ -1,5 +1,9 @@
 # openmediavault-nvidiamanagement
 
+**[🌐 Project website](https://nader-eloshaiker.github.io/openmediavault-nvidiamanagement/)** ·
+[⬇️ Download](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/releases/latest) ·
+[🐞 Report a problem](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/issues)
+
 An [openmediavault](https://www.openmediavault.org/) 8 plugin that shows what your NVIDIA graphics card is doing: how busy it is, how much memory it uses, how hot it runs, which programs and containers are using it, and whether the driver will still work after the next kernel update. It mails you when the card gets too hot, reports an error, or loses its driver.
 
 It works with any NVIDIA card the driver supports, in any box, not only QNAP models.

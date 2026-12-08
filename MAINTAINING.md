@@ -6,7 +6,7 @@ How changes and releases work in this repository, and how they would reach an om
 
 | Repository | Role |
 |-|-|
-| `nader-eloshaiker/openmediavault-nvidiamanagement` (`origin`) | The source. All development happens here: README, design, issues, GitHub releases. |
+| `nader-eloshaiker/openmediavault-nvidiamanagement` (`origin`) | The source. All development happens here: README, design, issues, GitHub releases, and the website in `docs/` (GitHub Pages from `main /docs`, https://nader-eloshaiker.github.io/openmediavault-nvidiamanagement/), which is never sent to the fork. |
 | `OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement` (`upstream`) | **Does not exist yet.** If the plugin is accepted into omv-extras, its maintainer (Aaron Murray, `ryecoaaron`) creates the fork and omv-extras builds the package from it. We would have read access only. |
 
 The plugin is not in omv-extras. Whether to ask is the owner's decision, and the request goes through an issue on `OpenMediaVault-Plugin-Developers/openmediavault-omvextrasorg`, as openmediavault-spindown's did (issue #95).

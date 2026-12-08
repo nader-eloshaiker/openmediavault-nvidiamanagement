@@ -1,0 +1,44 @@
+# GitHub Pages site for openmediavault-nvidiamanagement, built from docs/ on
+# main.
+title: openmediavault-nvidiamanagement
+description: >-
+  Free OpenMediaVault 8 plugin for NVIDIA graphics cards: load, memory,
+  temperature, the programs and containers using the GPU, driver checks,
+  a one-click driver install and email alerts.
+url: https://nader-eloshaiker.github.io
+baseurl: /openmediavault-nvidiamanagement
+lang: en
+# Preview image for links shared on social sites and chat apps.
+image: /images/banner.png
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+# Who made the site, for search engines (jekyll-seo-tag).
+author:
+  name: Nader Eloshaiker
+  url: https://github.com/nader-eloshaiker
+social:
+  name: Nader Eloshaiker
+  links:
+    - https://github.com/nader-eloshaiker
+    - https://medium.com/@nader.eloshaiker
+
+defaults:
+  - scope: {path: ""}
+    values: {image: /images/banner.png}
+  - scope: {path: googlef4b3a21d0a442387.html}
+    values: {sitemap: false}
+
+github:
+  is_project_page: true
+  repository_url: https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement
+# Maintainer documents, not pages for visitors: they are read on GitHub.
+exclude:
+  - seo-notes.md
+  - design.md
+  - testing-driver-install.md
