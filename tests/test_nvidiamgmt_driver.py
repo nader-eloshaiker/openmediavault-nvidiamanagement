@@ -228,6 +228,25 @@ class Base(unittest.TestCase):
         return rc, out.getvalue()
 
 
+class Environment(unittest.TestCase):
+    def test_commands_get_a_clean_environment(self):
+        env = drv.command_env({"PATH": "/usr/local/sbin:/usr/bin",
+                               "PYTHONPATH": "/tmp/evil", "LD_PRELOAD": "x",
+                               "https_proxy": "http://proxy:3128"})
+        self.assertEqual(env["PATH"], drv.PATH)
+        self.assertNotIn("/usr/local", env["PATH"])
+        self.assertNotIn("PYTHONPATH", env)
+        self.assertNotIn("LD_PRELOAD", env)
+        self.assertEqual(env["https_proxy"], "http://proxy:3128")
+        self.assertEqual(env["DEBIAN_FRONTEND"], "noninteractive")
+
+    def test_runner_uses_it(self):
+        with unittest.mock.patch.dict(os.environ, {"EVIL": "1"}):
+            rc, out = drv.Runner().capture(
+                ["/bin/sh", "-c", 'echo "$PATH|${EVIL:-none}"'])
+        self.assertEqual((rc, out.strip()), (0, drv.PATH + "|none"))
+
+
 class Plan(Base):
     def test_clean_system(self):
         p = self.plan()

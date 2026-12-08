@@ -125,6 +125,22 @@ def clean(text, limit=4000):
     return text[-limit:]
 
 
+# Commands run with this PATH, not the one engined happens to have
+# (/usr/local first), and with nothing else from engined's environment
+# but proxy settings.
+PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
+KEEP_ENV = ("http_proxy", "https_proxy", "no_proxy",
+            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
+
+
+def command_env(environ=None):
+    environ = os.environ if environ is None else environ
+    env = {"PATH": PATH, "HOME": "/root", "LANG": "C.UTF-8"}
+    env.update((k, environ[k]) for k in KEEP_ENV if k in environ)
+    env.update(APT_ENV)
+    return env
+
+
 class Runner:
     """Runs commands with argv lists, never through a shell."""
 
@@ -133,7 +149,7 @@ class Runner:
             done = subprocess.run(argv, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, timeout=timeout,
-                                  env=dict(os.environ, **APT_ENV))
+                                  env=command_env())
         except (OSError, subprocess.TimeoutExpired) as e:
             return 127, str(e)
         return done.returncode, done.stdout.decode("utf-8", "replace")
@@ -142,8 +158,7 @@ class Runner:
         print("$ " + " ".join(argv), flush=True)
         try:
             done = subprocess.run(argv, stdin=subprocess.DEVNULL,
-                                  timeout=timeout,
-                                  env=dict(os.environ, **APT_ENV))
+                                  timeout=timeout, env=command_env())
         except (OSError, subprocess.TimeoutExpired) as e:
             print(str(e), flush=True)
             return 127
