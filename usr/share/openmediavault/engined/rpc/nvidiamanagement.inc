@@ -884,9 +884,13 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 				!is_executable("/usr/bin/" . $tool)) {
 			return [];
 		}
-		$format = '{{.Id}} {{.Name}} {{index .Config.Labels "com.docker.compose.project"}}';
+		// One JSON array per container: a label can hold a newline, and
+		// with plain text it could start a line that names another
+		// container.
+		$format = '[{{json .Id}},{{json .Name}},{{json .Config.Labels}}]';
 		$args = array_merge(["/usr/bin/timeout", "5", "/usr/bin/" . $tool,
 			"inspect", "--type", "container", "--format", $format], $ids);
+		$wanted = array_flip($ids);
 		$cmd = new \OMV\System\Process(array_map("escapeshellarg", $args));
 		$cmd->setQuiet(TRUE);
 		$cmd->setRedirect2toFile("/dev/null");
@@ -898,15 +902,33 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		}
 		$names = [];
 		foreach ($output as $line) {
-			$parts = explode(" ", trim($line), 3);
-			if (count($parts) >= 2 && self::isContainerId($parts[0])) {
-				$names[$parts[0]] = [
-					"name" => mb_substr(ltrim($parts[1], "/"), 0, 128),
-					"project" => mb_substr($parts[2] ?? "", 0, 128)
-				];
+			$row = json_decode(trim($line), TRUE);
+			if (!is_array($row) || count($row) !== 3 ||
+					!is_string($row[0]) || !is_string($row[1])) {
+				continue;
 			}
+			[$id, $name, $labels] = $row;
+			// Only the containers asked for, and the first answer for each.
+			if (!isset($wanted[$id]) || isset($names[$id])) {
+				continue;
+			}
+			$project = is_array($labels) ?
+				($labels["com.docker.compose.project"] ?? "") : "";
+			$names[$id] = [
+				"name" => self::oneLine(ltrim($name, "/")),
+				"project" => is_string($project) ? self::oneLine($project) : ""
+			];
 		}
 		return $names;
+	}
+
+	/**
+	 * Untrusted text as one short line: no control characters.
+	 */
+	private static function oneLine($text)
+	{
+		return mb_substr(trim(preg_replace('/[\x00-\x1f\x7f]+/u', " ",
+			(string)$text) ?? ""), 0, 128);
 	}
 
 	/**
