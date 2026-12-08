@@ -14,8 +14,8 @@ and UUIDs. -->
 - [ ] `make test` passes
 - [ ] Every new RPC method checks for the administrator role
 - [ ] Every argument to `\OMV\System\Process` goes through `escapeshellarg()`
-- [ ] Program and container names only in plain columns, never in a
-      template or grid
+- [ ] Every table column names a cell template; program and container
+      names and kernel text only in `text` cells, never in a `template` cell
 - [ ] The daemon still only reads: it changes no GPU setting
 - [ ] New config fields: version bumped in `debian/changelog` and a confdb
       migration added
