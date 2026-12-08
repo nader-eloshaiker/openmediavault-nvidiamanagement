@@ -54,6 +54,8 @@ The plugin is not in OMV-Extras. Download the `.deb` from the [latest release](h
 apt install ./openmediavault-nvidiamanagement_8.0.0_all.deb
 ```
 
+To check the download first, also get `SHA256SUMS` from the release and run `sha256sum -c --ignore-missing SHA256SUMS` in the same folder. With the GitHub CLI, `gh attestation verify openmediavault-nvidiamanagement_8.0.0_all.deb --repo nader-eloshaiker/openmediavault-nvidiamanagement` also checks that the file was built by this repository's release workflow.
+
 Then open **System › NVIDIA GPU**. To get mail, turn on email in **System › Notification › Settings** and tick **NVIDIA GPU** in **System › Notification › Events**.
 
 ## What it cannot do
