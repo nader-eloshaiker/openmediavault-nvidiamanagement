@@ -74,6 +74,7 @@ Later phases (not built yet) may add the settings the driver allows without a de
 - Every page and widget is for administrators only.
 - The monitor runs as an unprivileged user with no network access and never changes any GPU setting. It reads the card with `nvidia-smi` and the kernel log through the journal.
 - Program and container names are shown as plain text only.
+- **Install driver** adds NVIDIA's package source through NVIDIA's `cuda-keyring` package, which the plugin checks against a fixed SHA-256 before installing it. After that, apt trusts NVIDIA's signing key for NVIDIA's repository, as with an install by hand following NVIDIA's guide. There is no apt pinning, so OMV's updates also take newer versions of packages that NVIDIA's repository shares with Debian (today: `dkms`). **Remove driver** takes the source away again.
 
 ## Licence
 
