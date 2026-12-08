@@ -73,6 +73,11 @@ class FakeNas:
         # has no password): a purge that includes one removes nothing.
         self.stubborn = set()
         self.keyring = KEYRING_BYTES
+        # What apt's downloader leaves behind: "file", or what a hostile
+        # _apt user could put there instead ("symlink", "fifo").
+        self.download_as = "file"
+        self.downloaded = None      # the path apt-helper wrote to
+        self.installed_deb = None   # (path, bytes) dpkg -i was given
         self.build_for = [KERNEL]
 
     # -- fake tree ---------------------------------------------------------
@@ -131,10 +136,25 @@ class FakeNas:
         if cmd.endswith("apt-helper"):
             if "download" in self.fail:
                 return 100
-            with open(argv[3], "wb") as f:
-                f.write(self.keyring)
+            self.downloaded = argv[3]
+            if self.download_as == "symlink":
+                good = os.path.join(self.root, "good.deb")
+                with open(good, "wb") as f:
+                    f.write(self.keyring)
+                os.symlink(good, argv[3])
+            elif self.download_as == "fifo":
+                os.mkfifo(argv[3])
+            else:
+                with open(argv[3], "wb") as f:
+                    f.write(self.keyring)
             return 0
         if cmd == "dpkg" and argv[1] == "-i":
+            # A hostile _apt user swaps the download after root checked it.
+            if self.downloaded and os.path.exists(self.downloaded):
+                with open(self.downloaded, "wb") as f:
+                    f.write(b"evil package")
+            with open(argv[2], "rb") as f:
+                self.installed_deb = (argv[2], f.read())
             self.installed.add("cuda-keyring")
             self.write("etc/apt/sources.list.d/cuda-debian13-x86_64.list",
                        "deb [signed-by=x] https://developer.download.nvidia"
@@ -406,6 +426,42 @@ class Install(Base):
         self.assertNotIn(["dpkg", "-i"], [c[:2] for c in
                                           self.nas.streamed("dpkg")])
         self.assertIsNone(self.system.record())
+
+    def test_dpkg_gets_roots_checked_copy(self):
+        rc, out = self.install()
+        self.assertEqual(rc, 0, out)
+        path, data = self.nas.installed_deb
+        # Not the file _apt wrote, and not in _apt's directory: a swap
+        # there after the check changes nothing.
+        self.assertEqual(data, KEYRING_BYTES)
+        self.assertNotEqual(os.path.dirname(path),
+                            os.path.dirname(self.nas.downloaded))
+        self.assertFalse(os.path.exists(os.path.dirname(self.nas.downloaded)))
+
+    def test_linked_download_is_refused(self):
+        # Even a link to the right bytes: root does not follow it.
+        self.nas.download_as = "symlink"
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("did not match", out)
+        self.assertIsNone(self.nas.installed_deb)
+        self.assertEqual(self.nas.installed, BASE)
+
+    def test_fifo_download_does_not_hang(self):
+        self.nas.download_as = "fifo"
+        rc, out = self.install()
+        self.assertEqual(rc, 1)
+        self.assertIn("did not match", out)
+        self.assertIsNone(self.nas.installed_deb)
+
+    def test_read_download_limits(self):
+        path = os.path.join(self.root, "big")
+        with open(path, "wb") as f:
+            f.write(b"x" * 11)
+        self.assertEqual(drv.read_download(path, 11), b"x" * 11)
+        self.assertIsNone(drv.read_download(path, 10))
+        self.assertIsNone(drv.read_download(self.root))
+        self.assertIsNone(drv.read_download(path + ".missing"))
 
     def test_download_fails(self):
         self.nas.fail.add("download")

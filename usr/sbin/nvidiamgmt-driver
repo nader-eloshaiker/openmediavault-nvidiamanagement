@@ -42,6 +42,7 @@ import os
 import pwd
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -423,6 +424,37 @@ def say(text):
     print(text, flush=True)
 
 
+# The cuda-keyring package is about 4 KB.
+MAX_DOWNLOAD = 1 << 20
+
+
+def read_download(path, limit=MAX_DOWNLOAD):
+    """The bytes of a downloaded file, or None if it is not a small regular
+    file. Links are not followed, and a FIFO does not block."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK |
+                     os.O_CLOEXEC)
+    except OSError:
+        return None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            return None
+        chunks, size = [], 0
+        while size <= limit:
+            chunk = os.read(fd, limit + 1 - size)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+    data = b"".join(chunks)
+    return data if len(data) <= limit else None
+
+
 class Installer:
     def __init__(self, system):
         self.system = system
@@ -443,26 +475,38 @@ class Installer:
         self.record["packages"] = sorted(now - self.before)
         self.system.save_record(self.record)
 
-    def download_keyring(self, directory):
-        target = os.path.join(directory, KEYRING)
-        # apt's own downloader: it uses OMV's apt proxy settings and checks
-        # the hash. It drops to the _apt user, which needs the directory.
+    def download_keyring(self, cache, work):
+        """NVIDIA's cuda-keyring package, checked, as a file in `work`.
+
+        apt's own downloader uses OMV's apt proxy settings and checks the
+        hash, but it drops to the _apt user, which needs a directory of its
+        own. Anything running as _apt could change a file there after root
+        has checked it, so root reads the bytes once, checks them, and
+        writes them into `work` (root only). dpkg installs only that copy."""
+        incoming = tempfile.mkdtemp(dir=cache, prefix="download.")
         try:
-            os.chown(directory, pwd.getpwnam("_apt").pw_uid, 0)
-        except (KeyError, OSError):
-            pass
-        self.must(["/usr/lib/apt/apt-helper", "download-file",
-                   REPOSITORY + KEYRING, target, "SHA256:" + KEYRING_SHA256],
-                  "Could not download NVIDIA's package source key from "
-                  "NVIDIA's server, or it did not match the expected file.")
-        digest = hashlib.sha256()
-        with open(target, "rb") as f:
-            for block in iter(lambda: f.read(65536), b""):
-                digest.update(block)
-        if digest.hexdigest() != KEYRING_SHA256:
+            try:
+                os.chown(incoming, pwd.getpwnam("_apt").pw_uid, 0)
+            except (KeyError, OSError):
+                pass
+            self.must(["/usr/lib/apt/apt-helper", "download-file",
+                       REPOSITORY + KEYRING, os.path.join(incoming, KEYRING),
+                       "SHA256:" + KEYRING_SHA256],
+                      "Could not download NVIDIA's package source key from "
+                      "NVIDIA's server, or it did not match the expected "
+                      "file.")
+            data = read_download(os.path.join(incoming, KEYRING))
+        finally:
+            shutil.rmtree(incoming, ignore_errors=True)
+        if data is None or hashlib.sha256(data).hexdigest() != KEYRING_SHA256:
             raise Failure("NVIDIA's package source key did not match the "
                           "expected file. Nothing was installed.")
-        return target
+        deb = os.path.join(work, KEYRING)
+        fd = os.open(deb, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                     os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        return deb
 
     def run(self):
         system = self.system
@@ -476,15 +520,16 @@ class Installer:
                        "started": int(time.time()), "packages": [],
                        "files": []}
         system.save_record(self.record)
-        # The download directory is private (0700) but handed to apt's _apt
-        # user; its parent only lets users pass through (0711).
+        # The parent only lets users pass through (0711), so that apt's
+        # _apt user reaches its own download directory; `work` is root's
+        # (0700) and holds the checked copy that dpkg installs.
         cache = system.path(CACHE_DIR)
         os.makedirs(cache, mode=0o711, exist_ok=True)
         os.chmod(cache, 0o711)
         work = tempfile.mkdtemp(dir=cache)
         try:
             say("== Adding NVIDIA's package source (cuda-keyring)")
-            deb = self.download_keyring(work)
+            deb = self.download_keyring(cache, work)
             self.must(["dpkg", "-i", deb],
                       "Could not install NVIDIA's package source key.")
             self.note_packages()
