@@ -74,7 +74,9 @@ MIN_FREE = 3 * 2 ** 30
 STATE_DIR = "var/lib/openmediavault-nvidiamanagement"
 RECORD = STATE_DIR + "/driver.json"
 CACHE_DIR = "var/cache/openmediavault-nvidiamanagement"
-LOCK = "run/lock/openmediavault-nvidiamanagement-driver.lock"
+# Not in /run/lock: anyone may create files there, and anyone who can open
+# the lock file can hold it.
+LOCK = "run/openmediavault-nvidiamanagement/driver.lock"
 BLACKLIST = "etc/modprobe.d/openmediavault-nvidiamanagement.conf"
 DIRTY = "var/lib/openmediavault/dirtymodules.json"
 NVIDIA_HOST = "developer.download.nvidia.com"
@@ -716,15 +718,27 @@ def remove(system):
 
 
 def locked(function, system):
+    """Run `function` while holding the driver lock, in a directory only
+    root can enter."""
     path = system.path(LOCK)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as lock:
+    directory = os.path.dirname(path)
+    try:
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        os.chmod(directory, 0o700)
+        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW |
+                     os.O_CLOEXEC, 0o600)
+    except OSError as e:
+        say("Could not take the driver lock: %s." % (e.strerror or e))
+        return 1
+    try:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             say("Another driver install or removal is running.")
             return 4
         return function(system)
+    finally:
+        os.close(fd)
 
 
 def main(argv=None):

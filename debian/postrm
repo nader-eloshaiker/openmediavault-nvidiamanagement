@@ -38,7 +38,8 @@ case "$1" in
         # The driver helper's record and download area. A driver it
         # installed stays: it is ordinary packages that OMV keeps updated.
         rm -rf /var/lib/openmediavault-nvidiamanagement \
-            /var/cache/openmediavault-nvidiamanagement
+            /var/cache/openmediavault-nvidiamanagement \
+            /run/openmediavault-nvidiamanagement
     ;;
 
     remove)

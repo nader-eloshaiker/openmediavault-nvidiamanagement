@@ -553,6 +553,28 @@ class Install(Base):
         self.assertEqual(rc, 4)
         self.assertIn("Another", out)
 
+    def test_lock_is_private(self):
+        rc, out = self.quiet(drv.locked, lambda s: 0, self.system)
+        self.assertEqual(rc, 0, out)
+        path = os.path.join(self.root, drv.LOCK)
+        self.assertFalse(drv.LOCK.startswith("run/lock/"))
+        self.assertEqual(os.stat(os.path.dirname(path)).st_mode & 0o777,
+                         0o700)
+        self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+
+    def test_linked_lock_is_not_followed(self):
+        path = os.path.join(self.root, drv.LOCK)
+        os.makedirs(os.path.dirname(path))
+        target = os.path.join(self.root, "etc-file")
+        with open(target, "w") as f:
+            f.write("keep")
+        os.symlink(target, path)
+        rc, out = self.quiet(drv.locked, lambda s: 0, self.system)
+        self.assertEqual(rc, 1)
+        self.assertIn("Could not take the driver lock", out)
+        with open(target) as f:
+            self.assertEqual(f.read(), "keep")
+
 
 class Remove(Base):
     def setUp(self):
