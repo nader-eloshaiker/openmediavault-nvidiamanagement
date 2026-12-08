@@ -22,4 +22,6 @@ Description: OpenMediaVault NVIDIA GPU management plugin
  the driver and kernel. Sends notifications for high temperature, GPU
  errors (Xid) and a driver missing for a kernel.
  .
- Needs an installed NVIDIA driver; the plugin does not install one.
+ For GTX 16, RTX 20 and newer cards it can install NVIDIA's driver from
+ NVIDIA's own package source when the administrator asks for it; a
+ driver installed another way is left alone.
