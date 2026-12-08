@@ -136,7 +136,7 @@ Same mechanism as openmediavault-qnap: the engine module registers an event in S
 | Event | When | Repeat |
 |-|-|-|
 | High temperature | within a margin (default 5 °C) of the card's own temperature limit: newer drivers report the margin to T.Limit directly (`gpu_temp_tlimit`, 53 °C at idle on the test card); older drivers report an absolute slowdown temperature, so the warning is that minus the margin; otherwise a fixed 85 °C | once, then again only after it has been back below for 5 min |
-| Xid error | any Xid in the kernel log; the mail says how serious it is, from NVIDIA's Xid catalogue: 13, 31 and 43 are usually a program's own fault; 48, 62, 63, 64, 79, 92, 95, 119, 120, 140, 143 mean the card needs a reset, a reboot or attention (119 and 120 are GSP errors, relevant with the open kernel modules) | first per code immediately, then at most one mail per code per hour with a count |
+| Xid error | any Xid in the kernel log; the mail says how serious it is, from NVIDIA's Xid catalogue: 13, 31 and 43 are usually a program's own fault; 48, 62, 63, 64, 79, 92, 95, 119, 120, 140, 143 mean the card needs a reset, a reboot or attention (119 and 120 are GSP errors, relevant with the open kernel modules) | first per code immediately, then at most one mail per code per hour with a count; at most 10 Xid mails an hour in total (known serious errors first), the rest wait and are counted |
 | GPU lost | `nvidia-smi` fails while the module is loaded, or the GPU falls off the bus (Xid 79) | once until it recovers |
 | Driver not built for the running kernel | module missing for `uname -r` | once per boot |
 | Driver not built for an installed kernel | an installed kernel without `nvidia.ko` | once per kernel version, as a warning before the reboot |
@@ -374,7 +374,7 @@ From day one, per the owner's standard:
 - File modes: `/etc/nvidiamgmtd/nvidiamgmtd.json` 0644 root (no secrets in it); `/run/nvidiamgmtd/` 0700 and `status.json` 0600, owned by the daemon's dynamic user (it holds process names and PIDs); phase 3 CDI spec 0644 root.
 - No `/tmp`: atomic writes inside the daemon's own runtime directory; engined background tasks use OMV's own `execBgProc` files.
 - Untrusted strings (process names, container names, kernel log text) are length-limited, stripped of control characters, and shown only as plain text: in `text` cells, never in a column without a cell template (section 7).
-- Kernel log lines are matched with an anchored regex on the `NVRM: Xid` prefix; nothing from them is executed or used as a path.
+- Kernel log lines are matched with a regex anchored at the start of the message (`NVRM: Xid`, `NVRM: GPU at`), because other kernel lines can quote text a user chose (a file name, a mount option); nothing from them is executed or used as a path. The bus-to-UUID map is capped.
 - PHP linted with `php -l` on the test NAS for every file; Python with `python3 -m py_compile` and the unit tests.
 
 ## 12. Things to verify before promising them

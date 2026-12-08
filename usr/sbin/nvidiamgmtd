@@ -66,6 +66,9 @@ CHECK_SECONDS = 600
 DPKG_STATUS = "/var/lib/dpkg/status"
 MAX_XIDS = 50
 XID_REPEAT_SECONDS = 3600
+# At most this many Xid mails per XID_REPEAT_SECONDS, all codes together;
+# the rest wait and are counted.
+MAX_XID_MAILS = 10
 COOL_SECONDS = 300
 FALLBACK_HOT = 85
 MAX_MAIL_FILE = 65536
@@ -346,9 +349,14 @@ XID_INFO = {
 XID_UNKNOWN = ("attention", "GPU error; see NVIDIA's Xid catalogue for this number.")
 
 _BUS = r"(?:PCI:)?([0-9A-Fa-f]{4,8}):([0-9A-Fa-f]{2}):([0-9A-Fa-f]{2})(?:\.[0-7])?"
-_XID = re.compile(r"NVRM: Xid \(" + _BUS + r"\): (\d{1,4})(?:, (.*))?$")
-_GPU_AT = re.compile(r"NVRM: GPU at " + _BUS + r": (GPU-[0-9a-f]{8}-[0-9a-f]{4}"
-                     r"-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
+# Anchored at the start of the kernel message: other kernel lines can quote
+# text a user chose (a file name in an exec warning, a mount option), and
+# that text must not count as a driver message.
+_XID = re.compile(r"^NVRM: Xid \(" + _BUS + r"\): (\d{1,4})(?:, (.*))?$")
+_GPU_AT = re.compile(r"^NVRM: GPU at " + _BUS + r": (GPU-[0-9a-f]{8}-[0-9a-f]{4}"
+                     r"-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*$")
+# A host has a handful of GPUs; the bus-to-UUID map never needs more.
+MAX_BUSES = 64
 
 
 def bus_key(bus_id):
@@ -362,7 +370,7 @@ def bus_key(bus_id):
 
 def parse_xid(message):
     """{"bus", "xid", "text"} for an `NVRM: Xid` kernel log line, else None."""
-    match = _XID.search(message or "")
+    match = _XID.match(message or "")
     if not match:
         return None
     domain, bus, device, xid, text = match.groups()
@@ -374,7 +382,7 @@ def parse_xid(message):
 def parse_gpu_at(message):
     """(bus key, uuid) for the `NVRM: GPU at PCI:...: GPU-<uuid>` line the
     driver logs before a GPU's first Xid, else None."""
-    match = _GPU_AT.search(message or "")
+    match = _GPU_AT.match(message or "")
     if not match:
         return None
     domain, bus, device, uuid = match.groups()
@@ -778,11 +786,12 @@ class XidFollower(threading.Thread):
         if isinstance(message, list):   # not valid UTF-8
             message = bytes(b & 0xff for b in message[:4096]
                             if isinstance(b, int)).decode("utf-8", "replace")
-        if not isinstance(message, str) or "NVRM" not in message:
+        if not isinstance(message, str) or not message.startswith("NVRM: "):
             return
         gpu_at = parse_gpu_at(message)
         if gpu_at:
-            self.bus_uuid[gpu_at[0]] = gpu_at[1]
+            if gpu_at[0] in self.bus_uuid or len(self.bus_uuid) < MAX_BUSES:
+                self.bus_uuid[gpu_at[0]] = gpu_at[1]
             return
         xid = parse_xid(message)
         if not xid:
@@ -873,6 +882,7 @@ class Notifier:
         state.setdefault("cool_since", {})
         state.setdefault("xid_last_sent", {})
         state.setdefault("xid_pending", {})
+        state.setdefault("xid_mail_times", [])
         state.setdefault("kernels_warned", [])
         state.setdefault("xid_seen_until_us", now_us)
         self.state = state
@@ -994,9 +1004,23 @@ class Notifier:
             code = str(event["xid"])
             pending[code] = pending.get(code, 0) + 1
             latest[code] = event
-        for code in list(pending):
+        sent = [t for t in self.state["xid_mail_times"]
+                if isinstance(t, (int, float)) and
+                now - t < XID_REPEAT_SECONDS]
+        # If the hourly limit is near: known errors that need attention
+        # first, then unknown numbers, then the rest.
+        def rank(code):
+            known = XID_INFO.get(int(code))
+            if known is None:
+                return 1
+            return 0 if known[0] == "attention" else 2
+
+        for code in sorted(pending, key=rank):
             if code in last and now - last[code] < XID_REPEAT_SECONDS:
                 continue
+            if len(sent) >= MAX_XID_MAILS:
+                break
+            sent.append(now)
             count = pending.pop(code)
             last[code] = now
             event = latest.get(code)
@@ -1009,6 +1033,7 @@ class Notifier:
                     meaning, "This is usually a problem in the program, not "
                     "the card.\n" if severity == "program" else "",
                     "Last message: %s\n" % event["text"] if event else ""))
+        self.state["xid_mail_times"] = sent
 
 
 def load_state(path=STATE_FILE):
