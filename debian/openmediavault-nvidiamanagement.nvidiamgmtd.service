@@ -37,6 +37,10 @@ RestrictNamespaces=yes
 RestrictRealtime=yes
 LockPersonality=yes
 SystemCallArchitectures=native
+# A backstop: the daemon needs about 30 MB and a few tasks
+# (itself, the kernel-log thread, journalctl and nvidia-smi).
+MemoryMax=256M
+TasksMax=64
 
 [Install]
 WantedBy=multi-user.target
