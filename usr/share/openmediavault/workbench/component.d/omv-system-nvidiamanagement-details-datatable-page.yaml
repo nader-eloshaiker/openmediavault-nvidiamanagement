@@ -18,12 +18,15 @@ data:
     columns:
       - name: _("GPU")
         prop: gpu
+        cellTemplateName: text
         flexGrow: 1
       - name: _("Group")
         prop: group
+        cellTemplateName: text
         flexGrow: 1
       - name: _("Property")
         prop: property
+        cellTemplateName: text
         flexGrow: 2
       # A bar for readings with a level, plain text for the rest.
       - name: _("Value")
@@ -31,4 +34,6 @@ data:
         flexGrow: 3
         sortable: false
         cellTemplateName: shapeShifter
-# Program and container names are untrusted text: plain columns only.
+# Every column names a cell template: a column without one is drawn as
+# HTML. Untrusted text (program, container and project names, kernel
+# messages) uses `text`. tests/test_workbench.py checks this.

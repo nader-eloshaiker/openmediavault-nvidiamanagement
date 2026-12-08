@@ -18,12 +18,15 @@ data:
     columns:
       - name: _("Program")
         prop: program
+        cellTemplateName: text
         flexGrow: 3
       - name: _("Runs in")
         prop: container
+        cellTemplateName: text
         flexGrow: 2
       - name: _("Compose project")
         prop: project
+        cellTemplateName: text
         flexGrow: 2
       - name: _("GPU memory")
         prop: memorybar
@@ -32,7 +35,9 @@ data:
         flexGrow: 2
       - name: _("GPU")
         prop: gpu
+        cellTemplateName: text
         flexGrow: 1
       - name: _("Process ID")
         prop: pid
+        cellTemplateName: text
         flexGrow: 1

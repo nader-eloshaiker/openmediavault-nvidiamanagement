@@ -35,6 +35,7 @@ data:
         columns:
           - name: _("Item")
             prop: item
+            cellTemplateName: text
             flexGrow: 1
             sortable: false
           - name: _("State")
@@ -58,6 +59,7 @@ data:
                   class: omv-background-color-pair-gray
           - name: _("Details")
             prop: detail
+            cellTemplateName: text
             flexGrow: 4
             sortable: false
     buttons:

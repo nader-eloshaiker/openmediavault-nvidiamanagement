@@ -13,6 +13,7 @@ data:
     columns:
       - name: _("Reading")
         prop: label
+        cellTemplateName: text
         sortable: false
         flexGrow: 2
       - name: _("Level")

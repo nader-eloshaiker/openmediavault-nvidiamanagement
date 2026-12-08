@@ -22,16 +22,21 @@ data:
         cellTemplateName: localeDateTime
       - name: _("GPU")
         prop: gpu
+        cellTemplateName: text
         flexGrow: 1
       - name: _("Xid")
         prop: xid
+        cellTemplateName: text
         flexGrow: 1
       - name: _("Kind")
         prop: severity
+        cellTemplateName: text
         flexGrow: 1
       - name: _("What it means")
         prop: meaning
+        cellTemplateName: text
         flexGrow: 3
       - name: _("Kernel message")
         prop: text
+        cellTemplateName: text
         flexGrow: 3

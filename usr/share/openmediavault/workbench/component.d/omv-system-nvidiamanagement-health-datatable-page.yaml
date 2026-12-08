@@ -18,6 +18,7 @@ data:
     columns:
       - name: _("Check")
         prop: check
+        cellTemplateName: text
         flexGrow: 1
       - name: _("State")
         prop: state
@@ -39,4 +40,5 @@ data:
               class: omv-background-color-pair-gray
       - name: _("Details")
         prop: detail
+        cellTemplateName: text
         flexGrow: 4

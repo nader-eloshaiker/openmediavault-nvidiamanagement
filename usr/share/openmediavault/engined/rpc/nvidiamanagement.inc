@@ -379,8 +379,8 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 
 	/**
 	 * Programs page and widget: rows {gpu, pid, program, container,
-	 * project, memory}. Program and container names are untrusted text and
-	 * are only shown as plain text.
+	 * project, memory}. Program, container and project names are untrusted
+	 * text: the pages show them only in `text` cells, never as HTML.
 	 */
 	public function getProcesses($params, $context)
 	{

@@ -246,7 +246,7 @@ Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not cl
 - **GPU load**, **GPU memory**, **GPU temperature** (gauges): from `getGauges`, first GPU; label "No reading" when null, like the qnap gauges. Scale 0 to 100 (a widget's scale is fixed in its YAML, so it cannot follow the card's limit).
 - **NVIDIA GPU programs** (datatable): from `getProcesses`, showing the program file name only (`file`), because the card is narrow.
 
-Untrusted text (process and container names) is shown only in plain `prop` columns, never inside a `cellTemplateConfig` template. The bar texts are built by the RPC from numbers only.
+Untrusted text (process, container and project names, kernel messages) is shown only in columns with `cellTemplateName: text`, never inside a `cellTemplateConfig` template. A column without a cell template is not plain text on OMV 8: the grid's default cell binds the value as HTML through Angular's sanitizer, which removes scripts but keeps links and images (read in OMV 8.8's workbench bundle). So every column names a cell template, and `tests/test_workbench.py` checks it. The bar texts are built by the RPC from numbers only.
 
 ## 8. Phase 3: containers, and living with openmediavault-compose
 
@@ -373,7 +373,7 @@ From day one, per the owner's standard:
 - The daemon runs unprivileged with systemd hardening; the only root code paths are engined (RPC) and salt.
 - File modes: `/etc/nvidiamgmtd/nvidiamgmtd.json` 0644 root (no secrets in it); `/run/nvidiamgmtd/` 0700 and `status.json` 0600, owned by the daemon's dynamic user (it holds process names and PIDs); phase 3 CDI spec 0644 root.
 - No `/tmp`: atomic writes inside the daemon's own runtime directory; engined background tasks use OMV's own `execBgProc` files.
-- Untrusted strings (process names, container names, kernel log text) are length-limited, stripped of control characters, and shown only as plain text.
+- Untrusted strings (process names, container names, kernel log text) are length-limited, stripped of control characters, and shown only as plain text: in `text` cells, never in a column without a cell template (section 7).
 - Kernel log lines are matched with an anchored regex on the `NVRM: Xid` prefix; nothing from them is executed or used as a path.
 - PHP linted with `php -l` on the test NAS for every file; Python with `python3 -m py_compile` and the unit tests.
 

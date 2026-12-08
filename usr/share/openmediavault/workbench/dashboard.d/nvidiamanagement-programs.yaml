@@ -9,17 +9,22 @@ data:
   permissions:
     role:
       - admin
-  # Program and container names are untrusted text: plain columns only.
+  # Every column names a cell template: a column without one is drawn as
+  # HTML. Untrusted text (program, container and project names, kernel
+  # messages) uses `text`. tests/test_workbench.py checks this.
   datatable:
     columns:
       - name: _("Program")
         prop: file
+        cellTemplateName: text
         flexGrow: 2
       - name: _("Runs in")
         prop: container
+        cellTemplateName: text
         flexGrow: 2
       - name: _("Memory")
         prop: memory
+        cellTemplateName: text
         flexGrow: 1
     store:
       proxy:

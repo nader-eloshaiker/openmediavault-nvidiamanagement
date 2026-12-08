@@ -19,10 +19,12 @@ data:
     columns:
       - name: _("GPU")
         prop: gpu
+        cellTemplateName: text
         sortable: false
         flexGrow: 1
       - name: _("Reading")
         prop: reading
+        cellTemplateName: text
         sortable: false
         flexGrow: 2
       - name: _("Level")
