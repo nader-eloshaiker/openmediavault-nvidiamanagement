@@ -31,7 +31,7 @@ Learnt from openmediavault-spindown, which is in omv-extras. Its maintainer has 
 - **Only the package and its README go to the fork.** No website, design docs, agent docs, tools, tests or CI. `tools/upstream-release.sh` enforces this (below).
 - **No counting users** in the plugin or its docs: no analytics, no visitor counter, no phone-home, no install counter. No install script and no apt repository of our own for a plugin that is in omv-extras.
 - **Translations are his.** He creates `usr/share/openmediavault/locale/` (a `.pot` and one `.po` per language) from the plugin's strings and refreshes them through Transifex. Never create or edit locale files here; bring his commits back instead (below).
-- **File modes:** his first commit on the spindown fork made the systemd unit in `debian/` executable. Here the unit files and maintainer scripts in `debian/` are already 755.
+- **File modes:** he sets them on the fork. On the spindown fork his first commit made the systemd unit in `debian/` executable; on this fork ("fix permissions", 2026-12-08) he set the `.path` unit and the maintainer scripts (`postinst`, `prerm`, `postrm`) to 644, which this repository now follows. Do not change modes in `debian/` on our side.
 - **He publishes only when asked.** Merging a pull request on the fork does not put the package in the omv-extras repository. Each release is a fork pull request, then a clear "please publish 8.0.N".
 - **The owner stays the maintainer.** He does not use the plugin; issues and fixes stay with us.
 - **`debian/control`:** `Maintainer` is the owner's GitHub noreply address, `Homepage`, `Vcs-Git` and `Vcs-Browser` point to this repository, not the fork.
