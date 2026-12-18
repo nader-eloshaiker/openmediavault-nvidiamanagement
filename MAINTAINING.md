@@ -1,15 +1,15 @@
 # Maintaining
 
-How changes and releases work in this repository, and how they would reach an omv-extras fork if the plugin goes into omv-extras. This file stays in this repository; it is never sent to a fork.
+How changes and releases work in this repository, and how they reach the omv-extras fork. This file stays in this repository; it is never sent to a fork.
 
 ## The repositories
 
 | Repository | Role |
 |-|-|
 | `nader-eloshaiker/openmediavault-nvidiamanagement` (`origin`) | The source. All development happens here: README, design, issues, GitHub releases, and the website in `docs/` (GitHub Pages from `main /docs`, https://nader-eloshaiker.github.io/openmediavault-nvidiamanagement/), which is never sent to the fork. |
-| `OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement` (`upstream`) | **Does not exist yet.** If the plugin is accepted into omv-extras, its maintainer (Aaron Murray, `ryecoaaron`) creates the fork and omv-extras builds the package from it. We would have read access only. |
+| `OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement` (`upstream`) | The omv-extras fork, made on 2026-12-08 by its maintainer, Aaron Murray (`ryecoaaron`). omv-extras builds its package from here (8.0.0 is in its OMV 8 index). We have read access only. |
 
-The plugin is not in omv-extras. Whether to ask is the owner's decision, and the request goes through an issue on `OpenMediaVault-Plugin-Developers/openmediavault-omvextrasorg`, as openmediavault-spindown's did (issue #95).
+The fork receives one pull request per release, not one per change, so reviewing it stays light for its maintainer. Translators' questions come through the forum thread and Transifex; the maintainer adds the locale files on the fork.
 
 Name the repository on every `gh` command once an `upstream` remote exists, because `gh` then picks it by default: `--repo nader-eloshaiker/openmediavault-nvidiamanagement` for this one.
 
@@ -40,7 +40,7 @@ Learnt from openmediavault-spindown, which is in omv-extras. Its maintainer has 
 
 ## Sending a release to the fork
 
-Only once the fork exists, and only with the owner's OK:
+Only with the owner's OK:
 
 ```sh
 git remote add upstream https://github.com/OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement.git

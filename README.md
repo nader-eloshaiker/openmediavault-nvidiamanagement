@@ -8,7 +8,7 @@ An [openmediavault](https://www.openmediavault.org/) 8 plugin that shows what yo
 
 It works with any NVIDIA card the driver supports, in any box, not only QNAP models.
 
-> **Status:** first release (8.0.0). Not in OMV-Extras yet: install it from the `.deb` below. Tested on one NAS so far.
+> **Status:** first release (8.0.0), in OMV-Extras. Tested on one NAS so far.
 
 ## What you get
 
@@ -52,15 +52,17 @@ It works with any NVIDIA card the driver supports, in any box, not only QNAP mod
 
 ## Install
 
-The plugin is not in OMV-Extras. Download the `.deb` from the [latest release](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/releases/latest), copy it to the NAS and install it from a shell there:
+The plugin is in [OMV-Extras](https://wiki.omv-extras.org/).
 
-```sh
-apt install ./openmediavault-nvidiamanagement_8.0.0_all.deb
-```
+1. If OMV-Extras isn't installed yet, install it first, as its wiki describes.
+2. In the OMV web interface, open **System › Plugins**, search for *nvidia*, select **openmediavault-nvidiamanagement** and click **Install**.
+3. Reload the OMV web interface in your browser, then open **System › NVIDIA GPU**.
+4. If no driver is installed, open the **Driver** page and click **Install driver**. Restart the NAS when it says so.
+5. To get mail, turn on email in **System › Notification › Settings** and tick **NVIDIA GPU** in **System › Notification › Events**.
 
-To check the download first, also get `SHA256SUMS` from the release and run `sha256sum -c --ignore-missing SHA256SUMS` in the same folder. With the GitHub CLI, `gh attestation verify openmediavault-nvidiamanagement_8.0.0_all.deb --repo nader-eloshaiker/openmediavault-nvidiamanagement` also checks that the file was built by this repository's release workflow.
+Updates come through **System › Update Management** like any other package.
 
-Then open **System › NVIDIA GPU**. To get mail, turn on email in **System › Notification › Settings** and tick **NVIDIA GPU** in **System › Notification › Events**.
+Without OMV-Extras, you can install the `.deb` from the [latest release](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/releases/latest) instead: copy it to the NAS and, as root, run `apt install ./openmediavault-nvidiamanagement_<version>_all.deb` in the same folder. To check the download first, also get `SHA256SUMS` from the release and run `sha256sum -c --ignore-missing SHA256SUMS` in the same folder. With the GitHub CLI, `gh attestation verify openmediavault-nvidiamanagement_<version>_all.deb --repo nader-eloshaiker/openmediavault-nvidiamanagement` also checks that the file was built by this repository's release workflow.
 
 ## What it cannot do
 
