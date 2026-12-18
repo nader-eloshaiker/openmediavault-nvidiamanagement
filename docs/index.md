@@ -44,12 +44,13 @@ runs OpenMediaVault 8.
 
 ## Install
 
-The plugin is not in omv-extras yet. Install it from the `.deb` file:
+The plugin is in [omv-extras](https://wiki.omv-extras.org/).
 
-1. Download `openmediavault-nvidiamanagement_<version>_all.deb` from the
-   [latest release](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/releases/latest).
-2. Copy it to the NAS, and as root, in the same folder, run
-   `apt install ./openmediavault-nvidiamanagement_<version>_all.deb`.
+1. If omv-extras isn't installed yet, install it first, as its wiki
+   describes.
+2. In the OMV web interface, open **System › Plugins**, search for
+   *nvidia*, select **openmediavault-nvidiamanagement** and click
+   **Install**.
 3. Reload the OMV web interface in your browser, then open
    **System › NVIDIA GPU**.
 4. If no driver is installed, open the **Driver** page and click
@@ -57,11 +58,8 @@ The plugin is not in omv-extras yet. Install it from the `.deb` file:
 5. To get email, turn on email in **System › Notification › Settings**
    and tick **NVIDIA GPU** in **System › Notification › Events**.
 
-To check the download first, also get `SHA256SUMS` from the release and
-run `sha256sum -c --ignore-missing SHA256SUMS` in the same folder. With
-the GitHub CLI,
-`gh attestation verify openmediavault-nvidiamanagement_<version>_all.deb --repo nader-eloshaiker/openmediavault-nvidiamanagement`
-also checks that the file was built from this project's source.
+Updates come through **System › Update Management** like any other
+package.
 
 Without a card or a driver, the plugin does no harm: its pages say what
 is missing.
@@ -141,7 +139,8 @@ Every page is for administrators only.
 
 ### Which versions of OpenMediaVault does it work with?
 
-OpenMediaVault 8.
+OpenMediaVault 8. It is installed from omv-extras, like any other
+plugin, in **System › Plugins**.
 
 ### Is this plugin made by NVIDIA?
 
