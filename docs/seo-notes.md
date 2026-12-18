@@ -49,5 +49,11 @@ verify it with the HTML file, then submit `sitemap.xml`.
 - The home page adds SoftwareApplication structured data
   (`_includes/software-jsonld.html`): free, GPL-3.0, OpenMediaVault 8.
 - No visitor counter. Search Console shows search clicks and impressions.
+- Icons: `favicon.svg` is the source. `favicon.ico` (16, 32, 48 px),
+  `favicon-32.png` and `apple-touch-icon.png` (180 px) are rendered from it.
+- `sitemap.xml` comes from jekyll-sitemap. Crawlers only read `robots.txt`
+  at the domain root, which this project site doesn't have, so they don't
+  find the sitemap line in the `robots.txt` that jekyll-sitemap makes. Submit
+  `sitemap.xml` in Search Console instead.
 - The site says it is not made by NVIDIA, and links to the QNAP plugin
   site where it helps a reader.
