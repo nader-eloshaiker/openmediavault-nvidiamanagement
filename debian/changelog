@@ -1,3 +1,11 @@
+openmediavault-nvidiamanagement (8.0.1) stable; urgency=low
+
+  * Translations from omv-extras.
+  * Packaging: depend on Python 3.11 or newer, which the mail helper
+    needs. File modes in debian/ as on the omv-extras fork.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 19 Dec 2026 17:14:55 +1100
+
 openmediavault-nvidiamanagement (8.0.0) stable; urgency=low
 
   * First release: System > NVIDIA GPU shows each card's status, the
