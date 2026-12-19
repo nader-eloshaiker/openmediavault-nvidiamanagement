@@ -19,7 +19,7 @@ body:
     id: versions
     attributes:
       label: Plugin, OMV, NVIDIA driver and kernel versions
-      placeholder: "openmediavault-nvidiamanagement 8.0.0, OMV 8.8, driver 620.70.10, 7.0.14-31-pve"
+      placeholder: "openmediavault-nvidiamanagement 8.0.1, OMV 8.9, driver 620.70.10, 7.0.14-35-pve"
     validations:
       required: true
   - type: textarea

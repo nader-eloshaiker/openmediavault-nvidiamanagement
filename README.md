@@ -8,7 +8,7 @@ An [openmediavault](https://www.openmediavault.org/) 8 plugin that shows what yo
 
 It works with any NVIDIA card the driver supports, in any box, not only QNAP models.
 
-> **Status:** first release (8.0.0), in OMV-Extras. Tested on one NAS so far.
+> **Status:** in OMV-Extras. Tested on one NAS so far.
 
 ## What you get
 
