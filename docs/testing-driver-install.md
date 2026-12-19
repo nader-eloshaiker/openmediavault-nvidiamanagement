@@ -70,4 +70,13 @@ Remove driver, then Install driver, clicked on System › NVIDIA GPU › Driver,
 - Found and fixed: the Health page still said "no driver module" for every kernel, because the monitor checked the driver only every 10 minutes. It now checks again as soon as packages change.
 - Found and fixed: `nvidia-persistenced` was off after the install, so Health warned about persistence mode. NVIDIA's package does not turn its own service on; the install now does, and Remove driver turns it off.
 
+### Results, 2026-12-19: 8.0.1 on OMV 8.9.3
+
+Plugin 8.0.1 from the GitHub release, OMV 8.9.3, Proxmox kernel 7.0.14-35, driver 620.70.10. Remove driver, then Install driver, clicked on the Driver page, with no restart in between. The first real run of the helper's security changes: the `cuda-keyring` download with a checksum, the lock file in `/run`, and the clean command environment.
+
+- Remove: about 2 minutes, ending with "Done. Restart the NAS…". Only the container toolkit was left of NVIDIA's packages; the package source, record and blacklist file were gone; `dkms` and the headers stayed; `dpkg --audit` found nothing. The Driver page then said "Not installed", Install driver "Ready", and every kernel "No driver yet. The files to build it are installed."
+- Install: 7 minutes. `cuda-keyring` came through `apt-helper download-file` with its SHA256 checked, then `dpkg -i`. The driver built for both kernels that can boot; the record says complete; `nvidia-persistenced` on; the blacklist file back. Without a restart: `nvidia-smi`, every Health check good, the Overview gauges working, the four GPU containers saw the card, and all 33 containers kept running.
+- Seen: DKMS also built the driver for a kernel whose headers package stayed behind after the kernel itself was removed. DKMS builds for every kernel with headers; the Driver page lists only the kernels that can boot, which is right. Purging the leftover headers package avoids the extra build.
+- Seen: OMV 8.9's task window stopped following the output partway through the install, although the whole output, with the "Done" line, was there when scrolled. The window is OMV's own; the Remove window followed to the end.
+
 **If the install fails:** the plugin undoes its changes, so the NAS has no NVIDIA driver. Put back the packages from step 1 by hand (NVIDIA's package source, then the same package names), or restore the standby system disk. Then restart.
