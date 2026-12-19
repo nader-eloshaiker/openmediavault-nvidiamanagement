@@ -7,7 +7,7 @@ The plugin shows and manages NVIDIA GPUs in openmediavault. Phase 1 is status an
 ## 1. Why a separate plugin
 
 - Core openmediavault is hardware-neutral and will not take a dependency on NVIDIA's non-free tools. GPUs go into all kinds of boxes, not only QNAPs, so this does not belong in openmediavault-qnap either.
-- The aim is for OMV-Extras to host it, like openmediavault-spindown. That means: GPL-3+, Debian packaging that builds with plain debhelper, no bundled binaries, no downloads at install time (the phase 4 driver button installs through apt only when the owner clicks it), and nothing that fights another OMV-Extras plugin (openmediavault-compose, openmediavault-k8s).
+- OMV-Extras hosts it since 2026-12-08, like openmediavault-spindown. That needs: GPL-3+, Debian packaging that builds with plain debhelper, no bundled binaries, no downloads at install time (the phase 4 driver button installs through apt only when the owner clicks it), and nothing that fights another OMV-Extras plugin (openmediavault-compose, openmediavault-k8s).
 - The only GPU code today is `gpu_usage()` in openmediavault-qnap's `qnapd` (front LCD page). It stays there; the two plugins do not depend on each other.
 
 ## 2. Prior art: routmoute/openmediavault-nvidiastats
@@ -353,7 +353,7 @@ DKMS signs the module with its own key (`/var/lib/dkms/mok.key`), but that key m
 
 ### OMV-Extras
 
-Adding NVIDIA's package source from a plugin is the one part OMV-Extras might not want: openmediavault-omvextrasorg already manages extra repositories (Docker, Proxmox kernel), and Aaron may prefer the NVIDIA repository to be a switch there, with this plugin only installing packages. That question is in the draft for Aaron; the design works either way, since the helper only needs to know whether the repository is configured.
+Adding NVIDIA's package source from a plugin was the one part OMV-Extras might not have wanted: openmediavault-omvextrasorg already manages extra repositories (Docker, Proxmox kernel). Aaron took the plugin into OMV-Extras on 2026-12-08 as it is, with the plugin adding NVIDIA's package source itself. If he later prefers a switch in openmediavault-omvextrasorg, with this plugin only installing packages, the design still works: the helper only needs to know whether the repository is configured.
 
 ## 10. Honest limits (to say in the README and the UI)
 
