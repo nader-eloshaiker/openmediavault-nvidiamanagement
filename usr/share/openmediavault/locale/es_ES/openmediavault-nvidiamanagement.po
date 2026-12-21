@@ -3,6 +3,9 @@
 # This file is distributed under the same license as the openmediavault-nvidiamanagement package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 # 
+# Translators:
+# Heather Freelig, 2026
+# 
 #, fuzzy
 msgid ""
 msgstr ""
@@ -10,230 +13,248 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 13:34+0000\n"
 "PO-Revision-Date: 2026-12-08 13:34+0000\n"
-"Language-Team: Spanish (Spain) (https://app.transifex.com/openmediavault-plugin-developers/teams/1854/es_ES/)\n"
+"Last-Translator: Heather Freelig, 2026\n"
+"Language-Team: Spanish (https://app.transifex.com/openmediavault-plugin-developers/teams/1854/es/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: es_ES\n"
+"Language: es\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
 msgid "%d MHz"
-msgstr ""
+msgstr "%d MHz"
 
 msgid "%d MHz (up to %d MHz)"
-msgstr ""
+msgstr "%d MHz (hasta %d MHz)"
 
 msgid "%d MiB"
-msgstr ""
+msgstr "%d MiB"
 
 msgid "%d, average %s frames per second"
-msgstr ""
+msgstr "%d, promedio de %s fotogramas por segundo"
 
 msgid "%s (saving power)"
-msgstr ""
+msgstr "%s (ahorrando energía)"
 
 msgid "%s GiB"
-msgstr ""
+msgstr "%s GiB"
 
 msgid "%s and %s W"
-msgstr ""
+msgstr "%s y %s W"
 
 msgid "%s container %s"
-msgstr ""
+msgstr "%s contenedor %s"
 
 msgid "%s of %s"
-msgstr ""
+msgstr "%s de %s"
 
 msgid "%s of %s (%d %%)"
-msgstr ""
+msgstr "%s de %s (%d %%)"
 
 msgid "%s °C below the card's temperature limit (warns at %d °C below)"
 msgstr ""
+"%s °C por debajo del límite de temperatura de la tarjeta (advierte a %d°C "
+"por debajo) "
 
 msgid "%s, %s °C to the limit"
-msgstr ""
+msgstr "%s, %s °C hasta el límite"
 
 msgid "%s, hardware ID %s"
-msgstr ""
+msgstr "%s, ID de hardware %s"
 
 msgid "%s, slows down at %s °C"
-msgstr ""
+msgstr "%s,  se ralentiza a%s °C"
 
 msgid "(%s after the next restart)"
-msgstr ""
+msgstr "(%s después del próximo reinicio)"
 
 msgid "(slower while idle, to save power)"
-msgstr ""
+msgstr "(más lento en reposo, para ahorrar energía)"
 
 msgid "(the card itself can do PCIe %d.0)"
-msgstr ""
+msgstr "(la tarjeta en sí admite PCIe %d.0)"
 
 msgid "(the program has ended)"
-msgstr ""
+msgstr "(el programa ha finalizado)"
 
 msgid ""
 "A driver is already installed another way. The plugin does not install over "
 "it."
 msgstr ""
+"Ya hay un controlador instalado de otra manera. El complemento no lo "
+"sobrescribe."
 
 msgid "A program's error"
-msgstr ""
+msgstr "Error de un programa"
 
 msgid ""
 "Also loaded: %s. These older drivers for NVIDIA cards can get in the way of "
 "NVIDIA's driver. NVIDIA recommends blocking them (a blacklist file in "
 "/etc/modprobe.d)."
 msgstr ""
+"También cargado: %s. Estos controladores antiguos para tarjetas NVIDIA "
+"pueden interferir con el controlador de NVIDIA. NVIDIA recomienda "
+"bloquearlos (un archivo de lista negra en /etc/modprobe.d)."
 
 msgid ""
 "An install by this plugin did not finish. Click Remove driver to clean up, "
 "then try again."
 msgstr ""
+"Una instalación realizada por este complemento no finalizó. Haga clic en "
+"Eliminar controlador para limpiar y vuelva a intentarlo."
 
 msgid "Architecture"
-msgstr ""
+msgstr "Arquitectura"
 
 msgid "At %s °C (%d °C before the card slows down)"
-msgstr ""
+msgstr "A %s °C (%d °C antes de que la tarjeta se ralentice)"
 
 msgid "At %s °C (the card does not report its limits)"
-msgstr ""
+msgstr "A %s °C (la tarjeta no informa sus límites)"
 
 msgid ""
 "Available. Removes the driver and package source that this plugin installed."
 msgstr ""
+"Disponible. Elimina el controlador y el origen de paquetes que instaló este "
+"complemento."
 
 msgid "Board limit"
-msgstr ""
+msgstr "Límite de la placa"
 
 msgid "Bus address"
-msgstr ""
+msgstr "Dirección del bus"
 
 msgid "CUDA version"
-msgstr ""
+msgstr "Versión de CUDA"
 
 msgid "Card"
-msgstr ""
+msgstr "Tarjeta"
 
 msgid "Card %d"
-msgstr ""
+msgstr "Tarjeta %d"
 
 msgid "Check"
-msgstr ""
+msgstr "Comprobar"
 
 msgid "Click Remove driver to clean up the install that did not finish."
 msgstr ""
+"Haga clic en Eliminar controlador para limpiar la instalación que no "
+"finalizó."
 
 msgid "Clock limits"
-msgstr ""
+msgstr "Límites de reloj"
 
 msgid "Clock speeds"
-msgstr ""
+msgstr "Velocidades de reloj"
 
 msgid "Clocks set by a program"
-msgstr ""
+msgstr "Relojes establecidos por un programa"
 
 msgid "Compose project"
-msgstr ""
+msgstr "Proyecto de Compose"
 
 msgid "Compute mode"
-msgstr ""
+msgstr "Modo de cómputo"
 
 msgid "Conflicting drivers"
-msgstr ""
+msgstr "Controladores en conflicto"
 
 msgid "Could not check the driver: %s"
-msgstr ""
+msgstr "No se pudo comprobar el controlador: %s"
 
 msgid "Decoder"
-msgstr ""
+msgstr "Decodificador"
 
 msgid "Decoder (NVDEC)"
-msgstr ""
+msgstr "Decodificador (NVDEC)"
 
 msgid "Default limit"
-msgstr ""
+msgstr "Límite predeterminado"
 
 msgid "Details"
-msgstr ""
+msgstr "Detalles"
 
 msgid "Display clock setting"
-msgstr ""
+msgstr "Ajuste del reloj de pantalla"
 
 msgid ""
 "Displays load, memory, temperature, power and video engines of each NVIDIA "
 "GPU as bars."
 msgstr ""
+"Muestra la carga, la memoria, la temperatura, la energía y los motores de "
+"vídeo de cada GPU NVIDIA en forma de barras."
 
 msgid ""
 "Displays the programs using the NVIDIA GPUs and the container each runs in."
 msgstr ""
+"Muestra los programas que usan las GPU NVIDIA y el contenedor en el que se "
+"ejecuta cada uno."
 
 msgid "Drawing now"
-msgstr ""
+msgstr "Consumo actual"
 
 msgid "Driver"
-msgstr ""
+msgstr "Controlador"
 
 msgid "Driver built for the other kernels"
-msgstr ""
+msgstr "Controlador compilado para los otros kernels"
 
 msgid "Driver built for this kernel"
-msgstr ""
+msgstr "Controlador compilado para este kernel"
 
 msgid "Driver check"
-msgstr ""
+msgstr "Comprobación del controlador"
 
 msgid "Driver version"
-msgstr ""
+msgstr "Versión del controlador"
 
 msgid "Driver versions match"
-msgstr ""
+msgstr "Las versiones del controlador coinciden"
 
 msgid "ECC"
-msgstr ""
+msgstr "ECC"
 
 msgid "Email"
-msgstr ""
+msgstr "Correo electrónico"
 
 msgid "Encoder"
-msgstr ""
+msgstr "Codificador"
 
 msgid "Encoder (NVENC)"
-msgstr ""
+msgstr "Codificador (NVENC)"
 
 msgid "Encoding sessions"
-msgstr ""
+msgstr "Sesiones de codificación"
 
 msgid "Fan"
-msgstr ""
+msgstr "Ventilador"
 
 msgid "Fan aims for"
-msgstr ""
+msgstr "Objetivo del ventilador"
 
 msgid "Fastest in this slot"
-msgstr ""
+msgstr "Máxima velocidad en esta ranura"
 
 msgid "GPU"
-msgstr ""
+msgstr "GPU"
 
 msgid "GPU %d"
-msgstr ""
+msgstr "GPU %d"
 
 msgid "GPU ID (UUID)"
-msgstr ""
+msgstr "ID de GPU (UUID)"
 
 msgid "GPU answers"
-msgstr ""
+msgstr "La GPU responde"
 
 msgid "GPU errors"
-msgstr ""
+msgstr "Errores de GPU"
 
 msgid "GPU firmware (GSP)"
-msgstr ""
+msgstr "Firmware de GPU (GSP)"
 
 msgid "GPU memory"
-msgstr ""
+msgstr "Memoria de GPU"
 
 msgid ""
 "GTX 16, RTX 20 and newer. To look up your card's hardware ID, click "
@@ -241,479 +262,547 @@ msgid ""
 "checks the card when you click Install driver; if it is not supported, the "
 "plugin undoes its changes."
 msgstr ""
+"GTX 16, RTX 20 y posteriores. Para consultar el ID de hardware de su "
+"tarjeta, haga clic en Tarjetas compatibles debajo de la tabla: se abrirá la "
+"lista de NVIDIA. La propia herramienta de NVIDIA comprueba la tarjeta al "
+"hacer clic en Instalar controlador; si no es compatible, el complemento "
+"deshace sus cambios."
 
 msgid "Good"
-msgstr ""
+msgstr "Correcto"
 
 msgid "Graphics"
-msgstr ""
+msgstr "Gráficos"
 
 msgid "Group"
-msgstr ""
+msgstr "Grupo"
 
 msgid "Hardware"
-msgstr ""
+msgstr "Hardware"
 
 msgid "Hardware slowdown (too hot, or a power problem)"
 msgstr ""
+"Ralentización de hardware (temperatura excesiva o problema de alimentación)"
 
 msgid "Health"
-msgstr ""
+msgstr "Salud"
 
 msgid "Host"
-msgstr ""
+msgstr "Anfitrión"
 
 msgid "Host (%s)"
-msgstr ""
+msgstr "Anfitrión (%s)"
 
 msgid "Idle (normal)"
-msgstr ""
+msgstr "En reposo (normal)"
 
 msgid "In the way"
-msgstr ""
+msgstr "Interfiriendo"
 
 msgid "Information"
-msgstr ""
+msgstr "Información"
 
 msgid "Install driver"
-msgstr ""
+msgstr "Instalar controlador"
 
 msgid "Install the NVIDIA driver"
-msgstr ""
+msgstr "Instalar el controlador de NVIDIA"
 
 msgid ""
 "Installed another way (by hand, NVIDIA's installer or NVIDIA's package "
 "source). This plugin leaves it alone."
 msgstr ""
+"Instalado de otra manera (manualmente, mediante el instalador de NVIDIA o el"
+" origen de paquetes de NVIDIA). Este complemento no lo modifica."
 
 msgid ""
 "Installed by this plugin, version %s is running. OMV's Update Management "
 "keeps it up to date; restart the NAS after a driver update."
 msgstr ""
+"Instalado por este complemento, se está ejecutando la versión %s . La "
+"Gestión de actualizaciones de OMV lo mantiene al día; reinicie el NAS "
+"después de actualizar el controlador."
 
 msgid ""
 "Installed by this plugin. Restart the NAS to start using it: user menu (top "
 "right) > Reboot."
 msgstr ""
+"Instalado por este complemento. Reinicie el NAS para empezar a usarlo: menú "
+"de usuario (arriba a la derecha) > Reiniciar."
 
 msgid "Installing the NVIDIA driver"
-msgstr ""
+msgstr "Instalando el controlador de NVIDIA"
 
 msgid "Item"
-msgstr ""
+msgstr "Elemento"
 
 msgid "Its kernel headers are missing too (%s)."
-msgstr ""
+msgstr "También faltan sus encabezados del kernel (%s)."
 
 msgid "Kept in step with another GPU"
-msgstr ""
+msgstr "Sincronizada con otra GPU"
 
 msgid "Kernel %s"
-msgstr ""
+msgstr "Kernel %s"
 
 msgid "Kernel %s (running)"
-msgstr ""
+msgstr "Kernel %s (en ejecución)"
 
 msgid ""
 "Kernel %s: the files to build the driver are not available, so the GPU will "
 "not work if the NAS starts with that kernel. Consider removing that kernel."
 msgstr ""
+"Kernel %s: los archivos para compilar el controlador no están disponibles, "
+"por lo que la GPU no funcionará si el NAS arranca con ese kernel. Considere "
+"eliminar ese kernel."
 
 msgid "Kernel message"
-msgstr ""
+msgstr "Mensaje del kernel"
 
 msgid "Kernel module"
-msgstr ""
+msgstr "Módulo del kernel"
 
 msgid "Kind"
-msgstr ""
+msgstr "Clase"
 
 msgid "Kubernetes container %s"
-msgstr ""
+msgstr "Contenedor de Kubernetes %s"
 
 msgid "Level"
-msgstr ""
+msgstr "Nivel"
 
 msgid "Limit"
-msgstr ""
+msgstr "Límite"
 
 msgid "Limit can be set between"
-msgstr ""
+msgstr "El límite se puede establecer entre"
 
 msgid "Load"
-msgstr ""
+msgstr "Carga"
 
 msgid "Load of the first NVIDIA GPU."
-msgstr ""
+msgstr "Carga de la primera GPU NVIDIA."
 
 msgid "Loaded, version %s."
-msgstr ""
+msgstr "Cargado, versión %s."
 
 msgid "Memory"
-msgstr ""
+msgstr "Memoria"
 
 msgid "Memory controller"
-msgstr ""
+msgstr "Controlador de memoria"
 
 msgid "Memory error correction"
-msgstr ""
+msgstr "Corrección de errores de memoria"
 
 msgid "Memory used on the first NVIDIA GPU."
-msgstr ""
+msgstr "Memoria utilizada en la primera GPU NVIDIA."
 
 msgid "Monitoring"
-msgstr ""
+msgstr "Monitorización"
 
 msgid ""
 "Monitoring is not running. Click Apply if a change is pending, or check the "
 "service on Diagnostics > Services."
 msgstr ""
+"La monitorización no se está ejecutando. Haga clic en Aplicar si hay algún "
+"cambio pendiente o compruebe el servicio en Diagnósticos > Servicios."
 
 msgid "Monitoring is off. Turn it on at System > NVIDIA GPU > Notifications."
 msgstr ""
+"La monitorización está desactivada. Actívela en Sistema > GPU NVIDIA > "
+"Notificaciones."
 
 msgid "Multi-Instance GPU (MIG)"
-msgstr ""
+msgstr "GPU multiinstancia (MIG)"
 
 msgid "NVIDIA GPU"
-msgstr ""
+msgstr "GPU NVIDIA"
 
 msgid "NVIDIA GPU (temperature, errors, driver)"
-msgstr ""
+msgstr "GPU NVIDIA (temperatura, errores, controlador)"
 
 msgid "NVIDIA GPU load"
-msgstr ""
+msgstr "Carga de GPU NVIDIA"
 
 msgid "NVIDIA GPU memory"
-msgstr ""
+msgstr "Memoria de GPU NVIDIA"
 
 msgid "NVIDIA GPU monitor"
-msgstr ""
+msgstr "Monitor de GPU NVIDIA"
 
 msgid "NVIDIA GPU monitoring and notifications."
-msgstr ""
+msgstr "Monitorización y notificaciones de GPU NVIDIA."
 
 msgid "NVIDIA GPU programs"
-msgstr ""
+msgstr "Programas de GPU NVIDIA"
 
 msgid "NVIDIA GPU temperature"
-msgstr ""
+msgstr "Temperatura de GPU NVIDIA"
 
 msgid "NVIDIA driver"
-msgstr ""
+msgstr "Controlador de NVIDIA"
 
 msgid "Name"
-msgstr ""
+msgstr "Nombre"
 
 msgid "Needs attention"
-msgstr ""
+msgstr "Requiere atención"
 
 msgid "Needs openmediavault 8 on Debian 13."
-msgstr ""
+msgstr "Requiere openmediavault 8 en Debian 13."
 
 msgid "No NVIDIA GPU found."
-msgstr ""
+msgstr "No se encontró ninguna GPU NVIDIA."
 
 msgid "No NVIDIA card found."
-msgstr ""
+msgstr "No se encontró ninguna tarjeta NVIDIA."
 
 msgid "No NVIDIA driver is installed. See System > NVIDIA GPU > Driver."
 msgstr ""
+"No hay ningún controlador de NVIDIA instalado. Consulte Sistema > GPU NVIDIA"
+" > Controlador."
 
 msgid ""
 "No driver module for %s. If the NAS restarts into that kernel, the GPU will "
 "not work."
 msgstr ""
+"No hay ningún módulo de controlador para %s. Si el NAS se reinicia con ese "
+"kernel, la GPU no funcionará."
 
 msgid ""
 "No driver module for the running kernel %s. Install that kernel's headers "
 "(proxmox-headers-… or linux-headers-…) and reinstall the NVIDIA kernel "
 "module package so DKMS builds it, then restart."
 msgstr ""
+"No hay ningún módulo de controlador para el kernel en ejecución %s. Instale "
+"los encabezados de ese kernel (proxmox-headers-… o linux-headers-…) y vuelva"
+" a instalar el paquete del módulo de kernel de NVIDIA para que DKMS lo "
+"compile, luego reinicie."
 
 msgid "No driver yet. The files to build it are installed."
 msgstr ""
+"Aún no hay controlador. Los archivos para compilarlo están instalados."
 
 msgid ""
 "No driver yet. The files to build it will be installed with the driver."
 msgstr ""
+"Aún no hay controlador. Los archivos para compilarlo se instalarán con el "
+"controlador."
 
 msgid "No driver, and the files to build one are not available."
 msgstr ""
+"No hay controlador y los archivos para compilar uno no están disponibles."
 
 msgid "No other kernel is installed."
-msgstr ""
+msgstr "No hay ningún otro kernel instalado."
 
 msgid "No programs allowed"
-msgstr ""
+msgstr "No se permiten programas"
 
 msgid "No reading"
-msgstr ""
+msgstr "Sin lectura"
 
 msgid "No reading yet."
-msgstr ""
+msgstr "Aún no hay lectura."
 
 msgid "No: %s"
-msgstr ""
+msgstr "No: %s"
 
 msgid "None loaded."
-msgstr ""
+msgstr "Ninguno cargado."
 
 msgid "Not available until you click Remove driver to clean up."
 msgstr ""
+"No disponible hasta que haga clic en Eliminar controlador para limpiar."
 
 msgid "Not available: a driver is already installed another way."
-msgstr ""
+msgstr "No disponible: ya hay un controlador instalado de otra manera."
 
 msgid "Not available: no driver is installed."
-msgstr ""
+msgstr "No disponible: no hay ningún controlador instalado."
 
 msgid "Not available: this plugin did not install the driver."
-msgstr ""
+msgstr "No disponible: este complemento no instaló el controlador."
 
 msgid "Not enough free space on the system disk: %d MB free, %d MB needed."
 msgstr ""
+"No hay suficiente espacio libre en el disco del sistema: %d MB libres, %d MB"
+" necesarios."
 
 msgid "Not installed."
-msgstr ""
+msgstr "No instalado."
 
 msgid ""
 "Not installed. The removed driver stays in use until the NAS restarts: user "
 "menu (top right) > Reboot."
 msgstr ""
+"No instalado. El controlador eliminado sigue en uso hasta que se reinicie el"
+" NAS: menú de usuario (arriba a la derecha) > Reiniciar."
 
 msgid "Not installed. To install it, go to System > NVIDIA GPU > Driver."
 msgstr ""
+"No instalado. Para instalarlo, vaya a Sistema > GPU NVIDIA > Controlador."
 
 msgid ""
 "Not loaded. Install the NVIDIA driver, or restart the NAS if it was just "
 "installed."
 msgstr ""
+"No cargado. Instale el controlador de NVIDIA o reinicie el NAS si acaba de "
+"instalarse."
 
 msgid "Not needed: this plugin installed the driver."
-msgstr ""
+msgstr "No necesario: este complemento instaló el controlador."
 
 msgid "Not possible yet: see the rows marked \"In the way\" below."
 msgstr ""
+"Aún no es posible: consulte las filas marcadas como \"Interfiriendo\" más "
+"abajo."
 
 msgid "Not reported"
-msgstr ""
+msgstr "No informado"
 
 msgid ""
 "Not sent: email notifications are off (System > Notification > Settings)."
 msgstr ""
+"No enviado: las notificaciones por correo electrónico están desactivadas "
+"(Sistema > Notificación > Ajustes)."
 
 msgid "Not sent: tick \"NVIDIA GPU\" in System > Notification > Events."
-msgstr ""
+msgstr "No enviado: marque \"GPU NVIDIA\" en Sistema > Notificación > Eventos."
 
 msgid "Not used (the NAS starts in legacy BIOS mode, or it is unknown)."
-msgstr ""
+msgstr "No utilizado (el NAS arranca en modo BIOS heredado o se desconoce)."
 
 msgid "Note"
-msgstr ""
+msgstr "Nota"
 
 msgid "Nothing is holding it back."
-msgstr ""
+msgstr "Nada lo está limitando."
 
 msgid "Notifications"
-msgstr ""
+msgstr "Notificaciones"
 
 msgid "Now"
-msgstr ""
+msgstr "Ahora"
 
 msgid "Off"
-msgstr ""
+msgstr "Desactivado"
 
 msgid "Off."
-msgstr ""
+msgstr "Desactivado."
 
 msgid ""
 "Off: each reading starts the driver up again, which is slow and keeps the "
 "GPU from settling. Enable the nvidia-persistenced service."
 msgstr ""
+"Desactivado: cada lectura vuelve a iniciar el controlador, lo cual es lento "
+"e impide que la GPU entre en reposo. Habilite el servicio nvidia-"
+"persistenced."
 
 msgid "On"
-msgstr ""
+msgstr "Activado"
 
 msgid ""
 "On, and the driver is not loaded: the module is probably not signed with a "
 "key enrolled in the firmware (MOK)."
 msgstr ""
+"Activado, y el controlador no está cargado: probablemente el módulo no esté "
+"firmado con una clave inscrita en el firmware (MOK)."
 
 msgid "On. The driver module is signed and loaded."
-msgstr ""
+msgstr "Activado. El módulo del controlador está firmado y cargado."
 
 msgid "On: the driver stays ready between readings."
-msgstr ""
+msgstr "Activado: el controlador permanece listo entre lecturas."
 
 msgid "One program at a time"
-msgstr ""
+msgstr "Un programa a la vez"
 
 msgid "Only for 64-bit PC systems (amd64); this NAS is %s."
-msgstr ""
+msgstr "Solo para sistemas PC de 64 bits (amd64); este NAS es %s."
 
 msgid "Open source (open kernel modules)"
-msgstr ""
+msgstr "Código abierto (módulos del kernel abiertos)"
 
 msgid "Overview"
-msgstr ""
+msgstr "Resumen"
 
 msgid "P0 (full performance)"
-msgstr ""
+msgstr "P0 (máximo rendimiento)"
 
 msgid "PCIe link"
-msgstr ""
+msgstr "Enlace PCIe"
 
 msgid "Partitioning"
-msgstr ""
+msgstr "Particionado"
 
 msgid "Peak %s, average %s"
-msgstr ""
+msgstr "Pico %s, promedio %s"
 
 msgid "Performance state"
-msgstr ""
+msgstr "Estado de rendimiento"
 
 msgid "Persistence mode"
-msgstr ""
+msgstr "Modo de persistencia"
 
 msgid "Power"
-msgstr ""
+msgstr "Energía"
 
 msgid "Power brake from the system"
-msgstr ""
+msgstr "Limitación de energía desde el sistema"
 
 msgid "Power limit reached"
-msgstr ""
+msgstr "Límite de energía alcanzado"
 
 msgid "Problem"
-msgstr ""
+msgstr "Problema"
 
 msgid "Process ID"
-msgstr ""
+msgstr "ID de proceso"
 
 msgid "Program"
-msgstr ""
+msgstr "Programa"
 
 msgid "Programs"
-msgstr ""
+msgstr "Programas"
 
 msgid "Programs using the GPU"
-msgstr ""
+msgstr "Programas que usan la GPU"
 
 msgid "Property"
-msgstr ""
+msgstr "Propiedad"
 
 msgid "Proprietary"
-msgstr ""
+msgstr "Propietario"
 
 msgid "Read every (seconds)"
-msgstr ""
+msgstr "Leer cada (segundos)"
 
 msgid "Reading"
-msgstr ""
+msgstr "Lectura"
 
 msgid "Reading every %d seconds."
-msgstr ""
+msgstr "Leyendo cada %d segundos."
 
 msgid ""
 "Reads the GPU every few seconds for these pages, the dashboard and "
 "notifications. It never changes any GPU setting."
 msgstr ""
+"Lee la GPU cada pocos segundos para estas páginas, el tablero y las "
+"notificaciones. Nunca cambia ningún ajuste de la GPU."
 
 msgid "Ready. Click Install driver."
-msgstr ""
+msgstr "Listo. Haga clic en Instalar controlador."
 
 msgid "Reliability limit"
-msgstr ""
+msgstr "Límite de fiabilidad"
 
 msgid "Remove driver"
-msgstr ""
+msgstr "Eliminar controlador"
 
 msgid "Remove the NVIDIA driver"
-msgstr ""
+msgstr "Eliminar el controlador de NVIDIA"
 
 msgid ""
 "Removed. It stays in use until the NAS restarts: user menu (top right) > "
 "Reboot."
 msgstr ""
+"Eliminado. Sigue en uso hasta que se reinicie el NAS: menú de usuario "
+"(arriba a la derecha) > Reiniciar."
 
 msgid "Removing the NVIDIA driver"
-msgstr ""
+msgstr "Eliminando el controlador de NVIDIA"
 
 msgid "Reserved by the driver"
-msgstr ""
+msgstr "Reservada por el controlador"
 
 msgid "Running at"
-msgstr ""
+msgstr "Funcionando a"
 
 msgid "Runs in"
-msgstr ""
+msgstr "Se ejecuta en"
 
 msgid "Secure Boot"
-msgstr ""
+msgstr "Arranque seguro"
 
 msgid ""
 "Secure Boot is on. The driver would not load until its key is confirmed on "
 "the NAS's own screen and keyboard. Turn Secure Boot off in the firmware "
 "settings, or install the driver by hand."
 msgstr ""
+"El arranque seguro está activado. El controlador no se cargará hasta que se "
+"confirme su clave en la propia pantalla y teclado del NAS. Desactive el "
+"arranque seguro en los ajustes del firmware o instale el controlador "
+"manualmente."
 
 msgid "Sent by email."
-msgstr ""
+msgstr "Enviado por correo electrónico."
 
 msgid "Serial number"
-msgstr ""
+msgstr "Número de serie"
 
 msgid "Shared (several programs at once)"
-msgstr ""
+msgstr "Compartido (varios programas a la vez)"
 
 msgid "Shuts down at"
-msgstr ""
+msgstr "Se apaga a"
 
 msgid "Slows down at"
-msgstr ""
+msgstr "Se ralentiza a"
 
 msgid "State"
-msgstr ""
+msgstr "Estado"
 
 msgid "Supported cards"
-msgstr ""
+msgstr "Tarjetas compatibles"
 
 msgid "Temperature"
-msgstr ""
+msgstr "Temperatura"
 
 msgid "Temperature of the first NVIDIA GPU."
-msgstr ""
+msgstr "Temperatura de la primera GPU NVIDIA."
 
 msgid "The GPU does not answer: %s"
-msgstr ""
+msgstr "La GPU no responde: %s"
 
 msgid "The NVIDIA driver is not loaded. See System > NVIDIA GPU > Health."
 msgstr ""
+"El controlador de NVIDIA no está cargado. Consulte Sistema > GPU NVIDIA > "
+"Salud."
 
 msgid "The driver is already installed by this plugin."
-msgstr ""
+msgstr "El controlador ya está instalado por este complemento."
 
 msgid "The driver is built for this kernel."
-msgstr ""
+msgstr "El controlador está compilado para este kernel."
 
 msgid ""
 "The files to build the driver for the running kernel are not available "
 "(package %s). For the Proxmox kernel, its package source must be on."
 msgstr ""
+" Los archivos para compilar el controlador para el kernel en ejecución no "
+"están disponibles (paquete %s). Para el kernel de Proxmox, su origen de "
+"paquetes debe estar activado."
 
 msgid "The kernel module and the driver programs are the same version."
 msgstr ""
+"El módulo del kernel y los programas del controlador tienen la misma "
+"versión."
 
 msgid ""
 "The limit comes from the card itself. Cards that do not report one are "
 "warned at 85 °C."
 msgstr ""
+"El límite proviene de la propia tarjeta. Las tarjetas que no informan de "
+"ninguno reciben una advertencia a los 85 °C."
 
 msgid ""
 "The loaded kernel module is %s but the installed driver is %s. Restart the "
 "NAS to finish the driver update."
 msgstr ""
+"El módulo del kernel cargado es %s pero el controlador instalado es %s. "
+"Reinicie el NAS para finalizar la actualización del controlador."
 
 msgid ""
 "This adds NVIDIA's package source and installs NVIDIA's driver for GTX 16, "
@@ -721,89 +810,105 @@ msgid ""
 "not supported, everything is undone. It takes several minutes and needs "
 "internet access. Restart the NAS afterwards. Continue?"
 msgstr ""
+"Esto añade el origen de paquetes de NVIDIA e instala el controlador de "
+"NVIDIA para tarjetas GTX 16, RTX 20 y posteriores. La propia herramienta de "
+"NVIDIA comprueba primero su tarjeta; si no es compatible, se deshace todo. "
+"Tarda varios minutos y necesita acceso a Internet. Reinicie el NAS después. "
+"¿Desea continuar?"
 
 msgid "This plugin did not install the driver, so it does not remove it."
-msgstr ""
+msgstr "Este complemento no instaló el controlador, por lo que no lo elimina."
 
 msgid ""
 "This removes the NVIDIA driver and package source that this plugin "
 "installed. Programs and containers using the GPU stop working after the next"
 " restart. General tools such as dkms and kernel headers stay. Continue?"
 msgstr ""
+"Esto elimina el controlador de NVIDIA y el origen de paquetes que instaló "
+"este complemento. Los programas y contenedores que usan la GPU dejarán de "
+"funcionar tras el próximo reinicio. Las herramientas generales como dkms y "
+"los encabezados del kernel se conservan. ¿Desea continuar?"
 
 msgid "Time"
-msgstr ""
+msgstr "Hora"
 
 msgid "Too hot (driver)"
-msgstr ""
+msgstr "Temperatura excesiva (controlador)"
 
 msgid "Too hot (hardware)"
-msgstr ""
+msgstr "Temperatura excesiva (hardware)"
 
 msgid "Used"
-msgstr ""
+msgstr "Usado"
 
 msgid "Value"
-msgstr ""
+msgstr "Valor"
 
 msgid ""
 "Version %s, installed another way (by hand, NVIDIA's installer or NVIDIA's "
 "package source). This plugin leaves it alone."
 msgstr ""
+"Versión %s, instalado de otra manera (manualmente, mediante el instalador de"
+" NVIDIA o el origen de paquetes de NVIDIA). Este complemento no lo modifica."
 
 msgid "Video"
-msgstr ""
+msgstr "Vídeo"
 
 msgid "Video BIOS"
-msgstr ""
+msgstr "BIOS de vídeo"
 
 msgid "Video decoder (NVDEC)"
-msgstr ""
+msgstr "Decodificador de vídeo (NVDEC)"
 
 msgid "Video encoder (NVENC)"
-msgstr ""
+msgstr "Codificador de vídeo (NVENC)"
 
 msgid "Video engines"
-msgstr ""
+msgstr "Motores de vídeo"
 
 msgid "Warn this many °C before the card's temperature limit"
 msgstr ""
+"Advertir esta cantidad de °C antes del límite de temperatura de la tarjeta"
 
 msgid "Warning"
-msgstr ""
+msgstr "Advertencia"
 
 msgid "Watch the GPU"
-msgstr ""
+msgstr "Supervisar la GPU"
 
 msgid "What it means"
-msgstr ""
+msgstr "Qué significa"
 
 msgid "When a GPU gets too hot"
-msgstr ""
+msgstr "Cuando una GPU alcanza una temperatura excesiva"
 
 msgid "When a GPU reports an error (Xid) or stops answering"
-msgstr ""
+msgstr "Cuando una GPU informa de un error (Xid) o deja de responder"
 
 msgid ""
 "When the driver is missing for a kernel, or does not match after an update"
 msgstr ""
+"Cuando falta el controlador para un kernel o no coincide tras una "
+"actualización"
 
 msgid "Why the GPU is not at full speed"
-msgstr ""
+msgstr "Por qué la GPU no funciona a máxima velocidad"
 
 msgid "Xid"
-msgstr ""
+msgstr "Xid"
 
 msgid "Yes, for %s."
-msgstr ""
+msgstr "Sí, para %s."
 
 msgid "Yes, for kernel %s."
-msgstr ""
+msgstr "Sí, para el kernel %s."
 
 msgid "no answer from the helper."
-msgstr ""
+msgstr "sin respuesta del asistente."
 
 msgid ""
 "openmediavault has changes that are not applied yet. Apply or undo them "
 "first."
 msgstr ""
+"openmediavault tiene cambios que aún no se han aplicado. Aplíquelos o "
+"deshágalos primero."
