@@ -3,6 +3,9 @@
 # This file is distributed under the same license as the openmediavault-nvidiamanagement package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 # 
+# Translators:
+# Stephan Paternotte <stephan@paternottes.net>, 2026
+# 
 #, fuzzy
 msgid ""
 msgstr ""
@@ -10,6 +13,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 13:34+0000\n"
 "PO-Revision-Date: 2026-12-08 13:34+0000\n"
+"Last-Translator: Stephan Paternotte <stephan@paternottes.net>, 2026\n"
 "Language-Team: Dutch (https://app.transifex.com/openmediavault-plugin-developers/teams/1854/nl/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -18,222 +22,238 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "%d MHz"
-msgstr ""
+msgstr "%d MHz"
 
 msgid "%d MHz (up to %d MHz)"
-msgstr ""
+msgstr "%d MHz (tot %d MHz)"
 
 msgid "%d MiB"
-msgstr ""
+msgstr "%d MiB"
 
 msgid "%d, average %s frames per second"
-msgstr ""
+msgstr "%d, gemiddeld %s frames per seconde"
 
 msgid "%s (saving power)"
-msgstr ""
+msgstr "%s (energiebesparing)"
 
 msgid "%s GiB"
-msgstr ""
+msgstr "%s GiB"
 
 msgid "%s and %s W"
-msgstr ""
+msgstr "%s en %s W"
 
 msgid "%s container %s"
-msgstr ""
+msgstr "%s container %s"
 
 msgid "%s of %s"
-msgstr ""
+msgstr "%s van %s"
 
 msgid "%s of %s (%d %%)"
-msgstr ""
+msgstr "%s van %s (%d %%)"
 
 msgid "%s °C below the card's temperature limit (warns at %d °C below)"
 msgstr ""
+"%s °C onder de temperatuurlimiet van de kaart (waarschuwt bij %d °C onder)"
 
 msgid "%s, %s °C to the limit"
-msgstr ""
+msgstr "%s, %s °C tot de limiet"
 
 msgid "%s, hardware ID %s"
-msgstr ""
+msgstr "%s, hardware-ID %s"
 
 msgid "%s, slows down at %s °C"
-msgstr ""
+msgstr "%s, vertraagt bij %s °C"
 
 msgid "(%s after the next restart)"
-msgstr ""
+msgstr "(%s na de volgende herstart)"
 
 msgid "(slower while idle, to save power)"
-msgstr ""
+msgstr "(langzamer bij stationair, om stroom te besparen)"
 
 msgid "(the card itself can do PCIe %d.0)"
-msgstr ""
+msgstr "(de kaart ondersteunt PCIe %d.0)"
 
 msgid "(the program has ended)"
-msgstr ""
+msgstr "(het programma is beëindigd)"
 
 msgid ""
 "A driver is already installed another way. The plugin does not install over "
 "it."
 msgstr ""
+"Er is al een stuurprogramma een andere manier geïnstalleerd. De plug-in "
+"installeert er niet overheen."
 
 msgid "A program's error"
-msgstr ""
+msgstr "Een programmafout"
 
 msgid ""
 "Also loaded: %s. These older drivers for NVIDIA cards can get in the way of "
 "NVIDIA's driver. NVIDIA recommends blocking them (a blacklist file in "
 "/etc/modprobe.d)."
 msgstr ""
+"Ook geladen: %s. Deze oudere stuurprogramma's voor NVIDIA-kaarten kunnen de "
+"stuurprogramma van NVIDIA in de weg staan. NVIDIA raadt aan ze te blokkeren "
+"(een blacklist-bestand in /etc/modprobe.d)."
 
 msgid ""
 "An install by this plugin did not finish. Click Remove driver to clean up, "
 "then try again."
 msgstr ""
+"Een installatie door deze plug-in is niet voltooid. Klik op Stuurprogramma "
+"verwijderen om op te ruimen en probeer het vervolgens opnieuw."
 
 msgid "Architecture"
-msgstr ""
+msgstr "Architectuur"
 
 msgid "At %s °C (%d °C before the card slows down)"
-msgstr ""
+msgstr "Bij %s °C (%d°C voordat de kaart vertraagt)"
 
 msgid "At %s °C (the card does not report its limits)"
-msgstr ""
+msgstr "Bij %s °C (de kaart rapporteert zijn limieten niet)"
 
 msgid ""
 "Available. Removes the driver and package source that this plugin installed."
 msgstr ""
+"Beschikbaar. Verwijdert het stuurprogramma en de pakketbron die deze plug-in"
+" heeft geïnstalleerd."
 
 msgid "Board limit"
-msgstr ""
+msgstr "Kaartlimiet"
 
 msgid "Bus address"
-msgstr ""
+msgstr "Bus-adres"
 
 msgid "CUDA version"
-msgstr ""
+msgstr "CUDA-versie"
 
 msgid "Card"
-msgstr ""
+msgstr "Kaart"
 
 msgid "Card %d"
-msgstr ""
+msgstr "Kaart %d"
 
 msgid "Check"
-msgstr ""
+msgstr "Controleren"
 
 msgid "Click Remove driver to clean up the install that did not finish."
 msgstr ""
+"Klik op Stuurprogramma verwijderen om de niet-voltooide installatie op te "
+"ruimen."
 
 msgid "Clock limits"
-msgstr ""
+msgstr "Klok-limieten"
 
 msgid "Clock speeds"
-msgstr ""
+msgstr "Klok-snelheden"
 
 msgid "Clocks set by a program"
-msgstr ""
+msgstr "Klokken ingesteld door een programma"
 
 msgid "Compose project"
-msgstr ""
+msgstr "Compose project"
 
 msgid "Compute mode"
-msgstr ""
+msgstr "Berekeningsmodus"
 
 msgid "Conflicting drivers"
-msgstr ""
+msgstr "Conflicterende stuurprogramma's"
 
 msgid "Could not check the driver: %s"
-msgstr ""
+msgstr "Kan het stuurprogramma niet controleren: %s"
 
 msgid "Decoder"
-msgstr ""
+msgstr "Decoder"
 
 msgid "Decoder (NVDEC)"
-msgstr ""
+msgstr "Decoder (NVDEC)"
 
 msgid "Default limit"
-msgstr ""
+msgstr "Standaardlimiet"
 
 msgid "Details"
-msgstr ""
+msgstr "Details"
 
 msgid "Display clock setting"
-msgstr ""
+msgstr "Klokinstellingen weergeven"
 
 msgid ""
 "Displays load, memory, temperature, power and video engines of each NVIDIA "
 "GPU as bars."
 msgstr ""
+"Toont belasting, geheugen, temperatuur, vermogen en video-machines van elke "
+"NVIDIA GPU als balken."
 
 msgid ""
 "Displays the programs using the NVIDIA GPUs and the container each runs in."
 msgstr ""
+"Geeft de programma's weer met behulp van de NVIDIA GPU's en de container die"
+" elk wordt uitgevoerd."
 
 msgid "Drawing now"
-msgstr ""
+msgstr "Nu tekenen"
 
 msgid "Driver"
-msgstr ""
+msgstr "Stuurprogramma"
 
 msgid "Driver built for the other kernels"
-msgstr ""
+msgstr "Stuurprogramma gebouwd voor de andere kernels"
 
 msgid "Driver built for this kernel"
-msgstr ""
+msgstr "Stuurprogramma gebouwd voor deze kernel"
 
 msgid "Driver check"
-msgstr ""
+msgstr "Stuurprogramma controleren"
 
 msgid "Driver version"
-msgstr ""
+msgstr "Stuurprogramma-versie"
 
 msgid "Driver versions match"
-msgstr ""
+msgstr "Stuurprogramma-versies komen overeen"
 
 msgid "ECC"
-msgstr ""
+msgstr "ECC"
 
 msgid "Email"
-msgstr ""
+msgstr "E-mail"
 
 msgid "Encoder"
-msgstr ""
+msgstr "Encoder"
 
 msgid "Encoder (NVENC)"
-msgstr ""
+msgstr "Encoder (NVENC)"
 
 msgid "Encoding sessions"
-msgstr ""
+msgstr "Encodersessies"
 
 msgid "Fan"
-msgstr ""
+msgstr "Ventilator"
 
 msgid "Fan aims for"
-msgstr ""
+msgstr "Ventilator streeft naar"
 
 msgid "Fastest in this slot"
-msgstr ""
+msgstr "Snelste in deze positie"
 
 msgid "GPU"
-msgstr ""
+msgstr "GPU"
 
 msgid "GPU %d"
-msgstr ""
+msgstr "GPU %d"
 
 msgid "GPU ID (UUID)"
-msgstr ""
+msgstr "GPU-ID (UUID)"
 
 msgid "GPU answers"
-msgstr ""
+msgstr "GPU-antwoorden"
 
 msgid "GPU errors"
-msgstr ""
+msgstr "GPU-fouten"
 
 msgid "GPU firmware (GSP)"
-msgstr ""
+msgstr "GPU-firmware (GSP)"
 
 msgid "GPU memory"
-msgstr ""
+msgstr "GPU-geheugen"
 
 msgid ""
 "GTX 16, RTX 20 and newer. To look up your card's hardware ID, click "
@@ -241,479 +261,547 @@ msgid ""
 "checks the card when you click Install driver; if it is not supported, the "
 "plugin undoes its changes."
 msgstr ""
+"GTX 16, RTX 20 en nieuwer. Om de hardware-ID van uw kaart op te zoeken, "
+"klikt u op Ondersteunde kaarten onder de tabel: deze opent de lijst van "
+"NVIDIA. NVIDIA's eigen tool controleert de kaart wanneer u op Stuurprogramma"
+" installeren klikt; als het niet wordt ondersteund, worden de wijzigingen "
+"ongedaan gemaakt door de plug-in."
 
 msgid "Good"
-msgstr ""
+msgstr "Goed"
 
 msgid "Graphics"
-msgstr ""
+msgstr "Graphics"
 
 msgid "Group"
-msgstr ""
+msgstr "Groep"
 
 msgid "Hardware"
-msgstr ""
+msgstr "Hardware"
 
 msgid "Hardware slowdown (too hot, or a power problem)"
-msgstr ""
+msgstr "Hardwarevertraging (te heet of een energieprobleem)"
 
 msgid "Health"
-msgstr ""
+msgstr "Gezondheid"
 
 msgid "Host"
-msgstr ""
+msgstr "Host"
 
 msgid "Host (%s)"
-msgstr ""
+msgstr "Host (%s)"
 
 msgid "Idle (normal)"
-msgstr ""
+msgstr "Stationair (normaal)"
 
 msgid "In the way"
-msgstr ""
+msgstr "Blokkade"
 
 msgid "Information"
-msgstr ""
+msgstr "Informatie"
 
 msgid "Install driver"
-msgstr ""
+msgstr "Stuurprogramma installeren"
 
 msgid "Install the NVIDIA driver"
-msgstr ""
+msgstr "NVIDIA-stuurprogramma installeren"
 
 msgid ""
 "Installed another way (by hand, NVIDIA's installer or NVIDIA's package "
 "source). This plugin leaves it alone."
 msgstr ""
+"Op een andere manier geïnstalleerd (handmatig het installatieprogramma van "
+"NVIDIA of de pakketbron van NVIDIA). Deze plugin laat het met rust."
 
 msgid ""
 "Installed by this plugin, version %s is running. OMV's Update Management "
 "keeps it up to date; restart the NAS after a driver update."
 msgstr ""
+"Geïnstalleerd door deze plugin, is versie %sactief. OMV's Update Management "
+"houdt het up-to-date; start de NAS opnieuw op na een stuurprogrammaupdate."
 
 msgid ""
 "Installed by this plugin. Restart the NAS to start using it: user menu (top "
 "right) > Reboot."
 msgstr ""
+"Geïnstalleerd door deze plugin. Start de NAS opnieuw op om deze te gaan "
+"gebruiken: gebruikersmenu (rechtsboven) > Opnieuw opstarten."
 
 msgid "Installing the NVIDIA driver"
-msgstr ""
+msgstr "NVIDIA-stuurprogramma installeren"
 
 msgid "Item"
-msgstr ""
+msgstr "Item"
 
 msgid "Its kernel headers are missing too (%s)."
-msgstr ""
+msgstr "De kernelheaders ontbreken ook (%s)."
 
 msgid "Kept in step with another GPU"
-msgstr ""
+msgstr "In de pas gehouden met een andere GPU"
 
 msgid "Kernel %s"
-msgstr ""
+msgstr "Kernel %s"
 
 msgid "Kernel %s (running)"
-msgstr ""
+msgstr "Kernel %s (actief)"
 
 msgid ""
 "Kernel %s: the files to build the driver are not available, so the GPU will "
 "not work if the NAS starts with that kernel. Consider removing that kernel."
 msgstr ""
+"Kernel %s: de bestanden om het stuurprogramma te bouwen zijn niet "
+"beschikbaar, dus de GPU zal niet werken als de NAS met die kernel begint. "
+"Overweeg om die kernel te verwijderen."
 
 msgid "Kernel message"
-msgstr ""
+msgstr "Kernel-bericht"
 
 msgid "Kernel module"
-msgstr ""
+msgstr "Kernel-module"
 
 msgid "Kind"
-msgstr ""
+msgstr "Soort"
 
 msgid "Kubernetes container %s"
-msgstr ""
+msgstr "Kubernetes container %s"
 
 msgid "Level"
-msgstr ""
+msgstr "Niveau"
 
 msgid "Limit"
-msgstr ""
+msgstr "Limiet"
 
 msgid "Limit can be set between"
-msgstr ""
+msgstr "Limiet kan worden ingesteld tussen"
 
 msgid "Load"
-msgstr ""
+msgstr "Belasting"
 
 msgid "Load of the first NVIDIA GPU."
-msgstr ""
+msgstr "Belasting van de eerste NVIDIA GPU."
 
 msgid "Loaded, version %s."
-msgstr ""
+msgstr "Belast, versie %s."
 
 msgid "Memory"
-msgstr ""
+msgstr "Geheugen"
 
 msgid "Memory controller"
-msgstr ""
+msgstr "Geheugencontroller"
 
 msgid "Memory error correction"
-msgstr ""
+msgstr "Correctie van geheugenfouten"
 
 msgid "Memory used on the first NVIDIA GPU."
-msgstr ""
+msgstr "Geheugen gebruikt op de eerste NVIDIA GPU."
 
 msgid "Monitoring"
-msgstr ""
+msgstr "Observatie"
 
 msgid ""
 "Monitoring is not running. Click Apply if a change is pending, or check the "
 "service on Diagnostics > Services."
 msgstr ""
+"Observatie is niet actief. Klik op Toepassen als er een wijziging in "
+"behandeling is, of controleer de service op Diagnostiek > Diensten."
 
 msgid "Monitoring is off. Turn it on at System > NVIDIA GPU > Notifications."
 msgstr ""
+"Observatie is uitgeschakeld. Schakel het in bij Systeem > NVIDIA GPU > "
+"Meldingen."
 
 msgid "Multi-Instance GPU (MIG)"
-msgstr ""
+msgstr "Multi-Instance GPU (MIG)"
 
 msgid "NVIDIA GPU"
-msgstr ""
+msgstr "NVIDIA GPU"
 
 msgid "NVIDIA GPU (temperature, errors, driver)"
-msgstr ""
+msgstr "NVIDIA GPU (temperatuur, fouten, stuurprogramma)"
 
 msgid "NVIDIA GPU load"
-msgstr ""
+msgstr "NVIDIA GPU-belasting"
 
 msgid "NVIDIA GPU memory"
-msgstr ""
+msgstr "NVIDIA GPU-geheugen"
 
 msgid "NVIDIA GPU monitor"
-msgstr ""
+msgstr "NVIDIA GPU-observatie"
 
 msgid "NVIDIA GPU monitoring and notifications."
-msgstr ""
+msgstr "NVIDIA GPU-observatie en meldingen."
 
 msgid "NVIDIA GPU programs"
-msgstr ""
+msgstr "NVIDIA GPU-programma's"
 
 msgid "NVIDIA GPU temperature"
-msgstr ""
+msgstr "NVIDIA GPU-temperatuur"
 
 msgid "NVIDIA driver"
-msgstr ""
+msgstr "NVIDIA-stuurprogramma"
 
 msgid "Name"
-msgstr ""
+msgstr "Naam"
 
 msgid "Needs attention"
-msgstr ""
+msgstr "Heeft aandacht nodig"
 
 msgid "Needs openmediavault 8 on Debian 13."
-msgstr ""
+msgstr "Vereist openmediavault 8 op Debian 13."
 
 msgid "No NVIDIA GPU found."
-msgstr ""
+msgstr "Geen NVIDIA GPU aangetroffen."
 
 msgid "No NVIDIA card found."
-msgstr ""
+msgstr "Geen NVIDIA-kaart aangetroffen."
 
 msgid "No NVIDIA driver is installed. See System > NVIDIA GPU > Driver."
 msgstr ""
+"Er is geen NVIDIA-stuurprogramma geïnstalleerd. Zie Systeem > NVIDIA GPU > "
+"Stuurprogramma."
 
 msgid ""
 "No driver module for %s. If the NAS restarts into that kernel, the GPU will "
 "not work."
 msgstr ""
+"Geen stuurprogrammamodule voor %s. Als de NAS opnieuw opstart in die kernel,"
+" zal de GPU niet werken."
 
 msgid ""
 "No driver module for the running kernel %s. Install that kernel's headers "
 "(proxmox-headers-… or linux-headers-…) and reinstall the NVIDIA kernel "
 "module package so DKMS builds it, then restart."
 msgstr ""
+"Geen stuurprogrammamodule voor de actieve kernel %s. Installeer de headers "
+"van die kernel (proxmox-headers-... of linux-headers-...) en installeer het "
+"NVIDIA-kernelmodulepakket opnieuw, zodat DKMS het bouwt, en start vervolgens"
+" opnieuw op."
 
 msgid "No driver yet. The files to build it are installed."
 msgstr ""
+"Nog geen stuurprogramma. De bestanden om het te bouwen zijn geïnstalleerd."
 
 msgid ""
 "No driver yet. The files to build it will be installed with the driver."
 msgstr ""
+"Nog geen stuurprogramma. De bestanden om het te bouwen worden samen met het "
+"stuurprogramma geïnstalleerd."
 
 msgid "No driver, and the files to build one are not available."
 msgstr ""
+"Geen stuurprogramma en de bestanden om er een te bouwen zijn niet "
+"beschikbaar."
 
 msgid "No other kernel is installed."
-msgstr ""
+msgstr "Geen andere kernel geïnstalleerd."
 
 msgid "No programs allowed"
-msgstr ""
+msgstr "Geen programma's toegestaan"
 
 msgid "No reading"
-msgstr ""
+msgstr "Geen informatie"
 
 msgid "No reading yet."
-msgstr ""
+msgstr "Nog geen informatie"
 
 msgid "No: %s"
-msgstr ""
+msgstr "Nee: %s"
 
 msgid "None loaded."
-msgstr ""
+msgstr "Geen geladen."
 
 msgid "Not available until you click Remove driver to clean up."
 msgstr ""
+"Niet beschikbaar totdat u op Stuurprogramma verwijderen klikt om op te "
+"ruimen."
 
 msgid "Not available: a driver is already installed another way."
 msgstr ""
+"Niet beschikbaar: een stuurprogramma is al op een andere manier "
+"geïnstalleerd."
 
 msgid "Not available: no driver is installed."
-msgstr ""
+msgstr "Niet beschikbaar: er is geen stuurprogramma geïnstalleerd."
 
 msgid "Not available: this plugin did not install the driver."
-msgstr ""
+msgstr "Niet beschikbaar: deze plugin installeerde het stuurprogramma niet."
 
 msgid "Not enough free space on the system disk: %d MB free, %d MB needed."
 msgstr ""
+"Niet genoeg vrije ruimte op de systeemschijf: %d MB vrij, %d MB nodig."
 
 msgid "Not installed."
-msgstr ""
+msgstr "Niet geïnstalleerd."
 
 msgid ""
 "Not installed. The removed driver stays in use until the NAS restarts: user "
 "menu (top right) > Reboot."
 msgstr ""
+"Niet geïnstalleerd. Het verwijderde stuurprogramma blijft in gebruik totdat "
+"de NAS opnieuw opstart: gebruikersmenu (rechtsboven) > Opnieuw opstarten."
 
 msgid "Not installed. To install it, go to System > NVIDIA GPU > Driver."
 msgstr ""
+"Niet geïnstalleerd. Om het te installeren, gaat u naar Systeem > NVIDIA GPU "
+"> Stuurprogramma."
 
 msgid ""
 "Not loaded. Install the NVIDIA driver, or restart the NAS if it was just "
 "installed."
 msgstr ""
+"Niet geladen. Installeer het NVIDIA-stuurprogramma of start de NAS opnieuw "
+"op als deze net is geïnstalleerd."
 
 msgid "Not needed: this plugin installed the driver."
-msgstr ""
+msgstr "Niet nodig: deze plugin heeft het stuurprogramma geïnstalleerd."
 
 msgid "Not possible yet: see the rows marked \"In the way\" below."
-msgstr ""
+msgstr "Nog niet mogelijk: zie hieronder de regels met de markering \"Blokkade\"."
 
 msgid "Not reported"
-msgstr ""
+msgstr "Niet gerapporteerd"
 
 msgid ""
 "Not sent: email notifications are off (System > Notification > Settings)."
 msgstr ""
+"Niet verzonden: e-mailmeldingen zijn uitgeschakeld (Systeem > Melding > "
+"Instellingen)."
 
 msgid "Not sent: tick \"NVIDIA GPU\" in System > Notification > Events."
 msgstr ""
+"Niet verzonden: vink \"NVIDIA GPU\" aan in Systeem > Melding > "
+"Gebeurtenissen."
 
 msgid "Not used (the NAS starts in legacy BIOS mode, or it is unknown)."
-msgstr ""
+msgstr "Niet gebruikt (de NAS begint in de oude BIOS-modus, of is onbekend)."
 
 msgid "Note"
-msgstr ""
+msgstr "Notitie"
 
 msgid "Nothing is holding it back."
-msgstr ""
+msgstr "Niets houdt het tegen."
 
 msgid "Notifications"
-msgstr ""
+msgstr "Meldingen"
 
 msgid "Now"
-msgstr ""
+msgstr "Nu"
 
 msgid "Off"
-msgstr ""
+msgstr "Uit"
 
 msgid "Off."
-msgstr ""
+msgstr "Uit."
 
 msgid ""
 "Off: each reading starts the driver up again, which is slow and keeps the "
 "GPU from settling. Enable the nvidia-persistenced service."
 msgstr ""
+"Uit: elke keer dat er iets wordt gelezen, start het stuurprogramma weer op, "
+"wat traag is en voorkomt dat de GPU stabiel wordt. Schakel de nvidia-"
+"persistenced service in."
 
 msgid "On"
-msgstr ""
+msgstr "Aan"
 
 msgid ""
 "On, and the driver is not loaded: the module is probably not signed with a "
 "key enrolled in the firmware (MOK)."
 msgstr ""
+"Aan, en het stuurprogramma is niet geladen: de module is waarschijnlijk niet"
+" ondertekend met een sleutel die in de firmware (MOK) is ingeschreven."
 
 msgid "On. The driver module is signed and loaded."
-msgstr ""
+msgstr "Aan. De stuurprogramma-module is ondertekend en geladen."
 
 msgid "On: the driver stays ready between readings."
-msgstr ""
+msgstr "Aan: het stuurprogramma blijft tussen de metingen door gereed."
 
 msgid "One program at a time"
-msgstr ""
+msgstr "Eén programma tegelijk"
 
 msgid "Only for 64-bit PC systems (amd64); this NAS is %s."
-msgstr ""
+msgstr "Alleen voor 64-bits pc-systemen (amd64); deze NAS is %s."
 
 msgid "Open source (open kernel modules)"
-msgstr ""
+msgstr "Open source (open kernelmodules)"
 
 msgid "Overview"
-msgstr ""
+msgstr "Overzicht"
 
 msgid "P0 (full performance)"
-msgstr ""
+msgstr "P0 (volledige prestatie)"
 
 msgid "PCIe link"
-msgstr ""
+msgstr "PCIe-link"
 
 msgid "Partitioning"
-msgstr ""
+msgstr "Partitionering"
 
 msgid "Peak %s, average %s"
-msgstr ""
+msgstr "Piek %s, gemiddeld %s"
 
 msgid "Performance state"
-msgstr ""
+msgstr "Prestatietoestand"
 
 msgid "Persistence mode"
-msgstr ""
+msgstr "Volhardingsmodus"
 
 msgid "Power"
-msgstr ""
+msgstr "Vermogen"
 
 msgid "Power brake from the system"
-msgstr ""
+msgstr "Vermogensrem van het systeem"
 
 msgid "Power limit reached"
-msgstr ""
+msgstr "Vermogenslimiet bereikt"
 
 msgid "Problem"
-msgstr ""
+msgstr "Probleem"
 
 msgid "Process ID"
-msgstr ""
+msgstr "Process-ID"
 
 msgid "Program"
-msgstr ""
+msgstr "Programma"
 
 msgid "Programs"
-msgstr ""
+msgstr "Programma's"
 
 msgid "Programs using the GPU"
-msgstr ""
+msgstr "Programma's die de GPU gebruiken"
 
 msgid "Property"
-msgstr ""
+msgstr "Eigenschap"
 
 msgid "Proprietary"
-msgstr ""
+msgstr "Propriëtair"
 
 msgid "Read every (seconds)"
-msgstr ""
+msgstr "Lees elke (seconden)"
 
 msgid "Reading"
-msgstr ""
+msgstr "Lezen"
 
 msgid "Reading every %d seconds."
-msgstr ""
+msgstr "Elke %d seconden lezen."
 
 msgid ""
 "Reads the GPU every few seconds for these pages, the dashboard and "
 "notifications. It never changes any GPU setting."
 msgstr ""
+"Leest de GPU om de paar seconden voor deze pagina's, het dashboard en "
+"meldingen. Het verandert nooit een GPU-instelling."
 
 msgid "Ready. Click Install driver."
-msgstr ""
+msgstr "Klaar. Klik op Stuurprogramma installeren."
 
 msgid "Reliability limit"
-msgstr ""
+msgstr "Betrouwbaarheidsgrens"
 
 msgid "Remove driver"
-msgstr ""
+msgstr "Stuurprogramma verwijderen"
 
 msgid "Remove the NVIDIA driver"
-msgstr ""
+msgstr "NVIDIA-stuurprogramma verwijderen"
 
 msgid ""
 "Removed. It stays in use until the NAS restarts: user menu (top right) > "
 "Reboot."
 msgstr ""
+"Verwijderd. Het blijft in gebruik totdat de NAS opnieuw opstart: "
+"gebruikersmenu (rechtsboven) > Opnieuw opstarten."
 
 msgid "Removing the NVIDIA driver"
-msgstr ""
+msgstr "NVIDIA-stuurprogramma verwijderen"
 
 msgid "Reserved by the driver"
-msgstr ""
+msgstr "Gereserveerd door stuurprogramma"
 
 msgid "Running at"
-msgstr ""
+msgstr "Actief op"
 
 msgid "Runs in"
-msgstr ""
+msgstr "Actief in"
 
 msgid "Secure Boot"
-msgstr ""
+msgstr "Secure Boot"
 
 msgid ""
 "Secure Boot is on. The driver would not load until its key is confirmed on "
 "the NAS's own screen and keyboard. Turn Secure Boot off in the firmware "
 "settings, or install the driver by hand."
 msgstr ""
+"Secure Boot is ingeschakeld. Het stuurprogramma wordt niet geladen totdat de"
+" sleutel op het scherm en toetsenbord van de NAS zelf is bevestigd. Zet "
+"Secure Boot uit in de firmware-instellingen of voer een handmatige "
+"installatie van het stuurprogramma uit."
 
 msgid "Sent by email."
-msgstr ""
+msgstr "Verzonden via e-mail."
 
 msgid "Serial number"
-msgstr ""
+msgstr "Serienummer"
 
 msgid "Shared (several programs at once)"
-msgstr ""
+msgstr "Gedeeld (meerdere programma's tegelijk)"
 
 msgid "Shuts down at"
-msgstr ""
+msgstr "Schakelt af om"
 
 msgid "Slows down at"
-msgstr ""
+msgstr "Vertraagt om"
 
 msgid "State"
-msgstr ""
+msgstr "Toestand"
 
 msgid "Supported cards"
-msgstr ""
+msgstr "Ondersteunde kaarten"
 
 msgid "Temperature"
-msgstr ""
+msgstr "Temperatuur"
 
 msgid "Temperature of the first NVIDIA GPU."
-msgstr ""
+msgstr "Temperatuur van de eerste NVIDIA GPU."
 
 msgid "The GPU does not answer: %s"
-msgstr ""
+msgstr "De GPU antwoordt niet: %s"
 
 msgid "The NVIDIA driver is not loaded. See System > NVIDIA GPU > Health."
 msgstr ""
+"Het NVIDIA-stuurprogramma is niet geladen. Kijk onder Systeem > NVIDIA GPU >"
+" Gezondheid."
 
 msgid "The driver is already installed by this plugin."
-msgstr ""
+msgstr "Het stuurprogramma is al geïnstalleerd door deze plug-in."
 
 msgid "The driver is built for this kernel."
-msgstr ""
+msgstr "Het stuurprogramma is gebouwd voor deze kernel."
 
 msgid ""
 "The files to build the driver for the running kernel are not available "
 "(package %s). For the Proxmox kernel, its package source must be on."
 msgstr ""
+"De bestanden om het stuurprogramma voor de actieve kernel te bouwen zijn "
+"niet beschikbaar (pakket %s). Voor de Proxmox-kernel moet de pakketbron "
+"ingeschakeld zijn."
 
 msgid "The kernel module and the driver programs are the same version."
-msgstr ""
+msgstr "De kernelmodule en het stuurprogramma zijn dezelfde versie."
 
 msgid ""
 "The limit comes from the card itself. Cards that do not report one are "
 "warned at 85 °C."
 msgstr ""
+"De limiet komt van de kaart zelf. Kaarten die er geen melden, worden "
+"gewaarschuwd bij 85 °C."
 
 msgid ""
 "The loaded kernel module is %s but the installed driver is %s. Restart the "
 "NAS to finish the driver update."
 msgstr ""
+"De geladen kernelmodule is %s, maar het geïnstalleerde stuurprogramma is %s."
+" Start de NAS opnieuw om de stuurprogramma-update te voltooien."
 
 msgid ""
 "This adds NVIDIA's package source and installs NVIDIA's driver for GTX 16, "
@@ -721,89 +809,107 @@ msgid ""
 "not supported, everything is undone. It takes several minutes and needs "
 "internet access. Restart the NAS afterwards. Continue?"
 msgstr ""
+"Dit voegt de pakketbron van NVIDIA toe en installeert het stuurprogramma van"
+" NVIDIA voor GTX 16, RTX 20 en nieuwere kaarten. NVIDIA's eigen tool "
+"controleert eerst uw kaart; als deze niet wordt ondersteund, wordt alles "
+"ongedaan gemaakt. Het duurt enkele minuten en heeft internettoegang nodig. "
+"Start de NAS daarna opnieuw op. Doorgaan?"
 
 msgid "This plugin did not install the driver, so it does not remove it."
 msgstr ""
+"Deze plugin heeft het stuurprogramma niet geïnstalleerd, dus het verwijdert "
+"het niet."
 
 msgid ""
 "This removes the NVIDIA driver and package source that this plugin "
 "installed. Programs and containers using the GPU stop working after the next"
 " restart. General tools such as dkms and kernel headers stay. Continue?"
 msgstr ""
+"Hiermee wordt het NVIDIA-stuurprogramma en de pakketbron verwijderd die deze"
+" plug-in heeft geïnstalleerd. Programma's en containers die de GPU "
+"gebruiken, werken niet meer na de volgende herstart. Algemene tools zoals "
+"dkms en kernelheaders blijven. Doorgaan?"
 
 msgid "Time"
-msgstr ""
+msgstr "Tijd"
 
 msgid "Too hot (driver)"
-msgstr ""
+msgstr "Te heet (stuurprogramma)"
 
 msgid "Too hot (hardware)"
-msgstr ""
+msgstr "Te heet (hardware)"
 
 msgid "Used"
-msgstr ""
+msgstr "Gebruikt"
 
 msgid "Value"
-msgstr ""
+msgstr "Waarde"
 
 msgid ""
 "Version %s, installed another way (by hand, NVIDIA's installer or NVIDIA's "
 "package source). This plugin leaves it alone."
 msgstr ""
+"Versie %s, op een andere manier geïnstalleerd (met de hand het "
+"installatieprogramma van NVIDIA of de pakketbron van NVIDIA). Deze plugin "
+"laat het met rust."
 
 msgid "Video"
-msgstr ""
+msgstr "Video"
 
 msgid "Video BIOS"
-msgstr ""
+msgstr "Video BIOS"
 
 msgid "Video decoder (NVDEC)"
-msgstr ""
+msgstr "Video-decoder (NVDEC)"
 
 msgid "Video encoder (NVENC)"
-msgstr ""
+msgstr "Video-encoder (NVENC)"
 
 msgid "Video engines"
-msgstr ""
+msgstr "Video-machines"
 
 msgid "Warn this many °C before the card's temperature limit"
-msgstr ""
+msgstr "Waarschuw deze hoeveelheid °C vóór de temperatuurlimiet van de kaart"
 
 msgid "Warning"
-msgstr ""
+msgstr "Waarschuwing"
 
 msgid "Watch the GPU"
-msgstr ""
+msgstr "GPU bewaken"
 
 msgid "What it means"
-msgstr ""
+msgstr "Wat dit betekent"
 
 msgid "When a GPU gets too hot"
-msgstr ""
+msgstr "Wanneer de GPU te heet wordt"
 
 msgid "When a GPU reports an error (Xid) or stops answering"
-msgstr ""
+msgstr "Wanneer een GPU een fout meldt (Xid) of stopt met antwoorden"
 
 msgid ""
 "When the driver is missing for a kernel, or does not match after an update"
 msgstr ""
+"Wanneer het stuurprogramma ontbreekt voor een kernel, of niet overeenkomt na"
+" een update"
 
 msgid "Why the GPU is not at full speed"
-msgstr ""
+msgstr "Waarom de GPU niet op volle kracht draait"
 
 msgid "Xid"
-msgstr ""
+msgstr "Xid"
 
 msgid "Yes, for %s."
-msgstr ""
+msgstr "Ja, voor %s."
 
 msgid "Yes, for kernel %s."
-msgstr ""
+msgstr "Ja, voor kernel %s."
 
 msgid "no answer from the helper."
-msgstr ""
+msgstr "geen antwoord van de assistent."
 
 msgid ""
 "openmediavault has changes that are not applied yet. Apply or undo them "
 "first."
 msgstr ""
+"openmediavault heeft nog niet dorgevoerde wijzigingen. Pas ze eerst toe of "
+"maak ze ongedaan."
