@@ -19,6 +19,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  oldest-python:
+    # debian/control asks for python3 (>= 3.11), and Debian 13 has 3.13, so
+    # the build job never sees 3.11. Run the unit tests on it here.
+    runs-on: ubuntu-latest
+    container: python:3.11-slim
+    steps:
+      - name: Install git
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Unit tests on Python 3.11
+        run: |
+          python3 --version
+          python3 -m unittest discover -s tests
+
   build:
     runs-on: ubuntu-latest
     container: debian:trixie

@@ -32,7 +32,7 @@ openmediavault-nvidiamanagement: an OpenMediaVault 8 plugin that shows and manag
 ## Commands
 
 ```sh
-make test                      # unit tests, no GPU needed
+make test                      # unit tests, no GPU needed; Python 3.11 or newer
 make docker-deb                # build the .deb in Docker (any OS)
 make deploy NAS=root@NAS_HOST  # install on a test NAS over SSH (owner's OK first)
 ```
