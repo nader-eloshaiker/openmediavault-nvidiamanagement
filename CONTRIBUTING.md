@@ -15,7 +15,7 @@ tested with.
 ## Making a change
 
 ```sh
-make test         # unit tests, no GPU needed
+make test         # unit tests, no GPU needed; Python 3.11 or newer
 make docker-deb   # build the .deb in Docker (any OS)
 ```
 
