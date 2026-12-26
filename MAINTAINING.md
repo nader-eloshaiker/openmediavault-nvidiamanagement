@@ -40,7 +40,14 @@ Learnt from openmediavault-spindown, which is in omv-extras. Its maintainer has 
 
 ## Sending a release to the fork
 
-Only with the owner's OK:
+Before a release goes to the fork:
+
+1. **It changes what the package installs.** A release with only README, website or docs changes stays a GitHub release; those changes go with the next real one. 8.0.1 (translations the fork already had, the Python 3.11 dependency) was not sent for this reason.
+2. **The fork's own commits are here** (see "Changes made on the fork" below). The script stops if they are not.
+3. **Install driver and Remove driver were tested on real hardware** with [docs/testing-driver-install.md](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/blob/main/docs/testing-driver-install.md), if `nvidiamgmt-driver` or the driver page changed since the last test.
+4. **The owner said OK.**
+
+Then:
 
 ```sh
 git remote add upstream https://github.com/OpenMediaVault-Plugin-Developers/openmediavault-nvidiamanagement.git
@@ -62,6 +69,27 @@ Then:
 1. Review what the fork will receive: `git diff upstream/main omv-extras/v8.0.N`.
 2. Push the branch here and open the pull request against the fork's `main`. The script prints both commands.
 3. Once it is merged, ask for it to be published, then delete the branch.
+
+### The first release to the fork
+
+The fork was made from this repository's whole `main` (2026-12-08), so it still has the website, design, tests, tools, CI and the contributing and agent files. The first release takes them off: about 40 files and 4,700 lines deleted, next to the package changes. Say why in the pull request, so that the deletions do not look like a mistake. Text to start from (fill in the version and the changelog lines):
+
+```text
+openmediavault-nvidiamanagement 8.0.N
+
+Package changes:
+- <the debian/changelog entry>
+
+This pull request also removes the files the fork got when it was made
+from my whole repository: the website (docs/), tests, tools, CI, and the
+contributing and agent docs. They stay in
+nader-eloshaiker/openmediavault-nvidiamanagement, and the fork keeps only
+the package and its README, like openmediavault-spindown. Your
+translations and file modes are unchanged. Later releases will only
+change the package.
+```
+
+Once it is merged, ask on the pull request: "Please publish 8.0.N." Releases after the first need only the changelog lines.
 
 `README.md` goes to the fork as it is. Keep it correct in both places: images from `images/`, and links to other files in this repository as full URLs rather than relative paths.
 
