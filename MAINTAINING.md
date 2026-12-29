@@ -56,6 +56,11 @@ tags"). Without the secret the workflow does nothing, and a tag pushed by
 an admin still releases as before; then set
 `.release-please-manifest.json` to that version in the next pull request.
 
+A release is made only from a commit on main: the release job stops on a tag
+anywhere else, so even this token, which acts as an admin, cannot get its
+own code released. The token has no expiry date: that check, not an expiry,
+limits what a stolen token can do.
+
 ## What omv-extras expects
 
 Learnt from openmediavault-spindown, which is in omv-extras. Its maintainer has few rules; these are the ones that matter:
