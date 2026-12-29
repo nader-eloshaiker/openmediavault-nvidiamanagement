@@ -30,8 +30,13 @@ make docker-deb   # build the .deb in Docker (any OS)
   container names are shown only in plain columns.
 - New `nvidia-smi` output layouts get a sanitised fixture in `tests/`
   (serial numbers, UUIDs and bus IDs replaced).
-- New config fields need a version bump in `debian/changelog` and a
-  confdb migration. Versions are PEP 440: `8.0.N`.
+- New config fields need a confdb migration, named after the next
+  version; release-please makes the version bump. Versions are PEP 440: `8.0.N`.
+- Title the pull request as a [conventional commit](https://www.conventionalcommits.org)
+  (`feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`, with an optional
+  scope). It is squash-merged under that title, and release-please makes
+  the version and the release notes from it, so write `feat` and `fix`
+  titles for the NAS owner. CI checks the title.
 - Commit messages: an imperative subject, and a body explaining why.
 - `main` is protected: every change reaches it through a pull request
   from a branch, including the maintainer's, and CI must pass first.
@@ -46,8 +51,8 @@ driver and what you checked in the pull request.
 
 ## Releases
 
-The maintainer adds the `debian/changelog` entry and pushes a `v<version>`
-tag; CI builds the package and publishes the GitHub release.
+release-please keeps a release pull request on `main`; merging it tags
+`v<version>`, and CI builds the package and publishes the GitHub release.
 
 ## Code of conduct
 
