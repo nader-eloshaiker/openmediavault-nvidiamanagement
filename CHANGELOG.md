@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.3](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/compare/v8.0.2...v8.0.3) (2027-01-02)
+
+
+### Bug fixes
+
+* **i18n:** updated Spanish, Dutch and Russian translations from omv-extras ([11448e0](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/commit/11448e07ca48b1b5c42718aee5028a849fb2725d))
+
 ## [8.0.2](https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement/compare/v8.0.1...v8.0.2) (2027-01-02)
 
 
