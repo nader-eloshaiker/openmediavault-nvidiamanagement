@@ -1,0 +1,46 @@
+version: "1.0"
+type: dashboard-widget
+data:
+  id: 88950a37-10de-4ad1-b3a5-76054cac5d54
+  type: livechart
+  title: _("NVIDIA GPU activity (live)")
+  description: _("Displays the live load, memory, video encoder and video decoder of the busiest NVIDIA GPU.")
+  # The daemon reads the GPU every 10 seconds by default (5 at the
+  # least), so a faster poll only repeats the same reading.
+  reloadPeriod: 10000
+  permissions:
+    role:
+      - admin
+  dataSource:
+    kind: datastore
+    proxy:
+      service: NvidiaManagement
+      get:
+        method: getLive
+  livechart:
+    keyProp: gpu
+    subTitle: '{{ gpu }}: {{ name }}'
+    series:
+      - prop: load
+        color: "#4cd964"
+        label: _("Load")
+      - prop: memory
+        color: "#5ac8fa"
+        label: _("Memory")
+      - prop: encoder
+        color: "#f78f00"
+        label: _("Encoder")
+      - prop: decoder
+        color: "#af52de"
+        label: _("Decoder")
+    chart:
+      window: 300
+      min: 0
+      max: 100
+      ticks:
+        value: '{{ value | tofixed(0) }} %'
+    selection:
+      mode: auto
+      window: 300
+      hysteresis: 1.5
+    selectable: true

@@ -9,6 +9,12 @@ data:
   permissions:
     role:
       - admin
+  dataSource:
+    kind: datastore
+    proxy:
+      service: NvidiaManagement
+      get:
+        method: getOverview
   datatable:
     columns:
       - name: _("Reading")
@@ -25,8 +31,3 @@ data:
           text: "{{ text }}"
           warningThreshold: "{{ warn }}"
     sorters: []
-    store:
-      proxy:
-        service: NvidiaManagement
-        get:
-          method: getOverview

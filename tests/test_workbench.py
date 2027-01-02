@@ -10,6 +10,21 @@ WORKBENCH = os.path.join(ROOT, "usr", "share", "openmediavault", "workbench")
 # RPC fields that carry text chosen by someone other than the admin:
 # program and container names, compose projects, kernel messages.
 UNTRUSTED = {"program", "file", "container", "project", "text"}
+DASHBOARD = os.path.join(WORKBENCH, "dashboard.d")
+# The classic UI and Atrium UI store the user's chosen widgets by ID, so
+# an ID never changes. New widgets are added here with a new UUID.
+WIDGET_IDS = {
+    "nvidiamanagement-gauge-load.yaml": "2d6cfb67-7227-4652-aaf0-a96dd7d51754",
+    "nvidiamanagement-gauge-memory.yaml": "8ec12cca-d6f2-4323-98b0-381ad87d3536",
+    "nvidiamanagement-gauge-temperature.yaml":
+        "fa5d807a-af13-4656-a73d-49e1f2e35c6c",
+    "nvidiamanagement-live-activity.yaml":
+        "88950a37-10de-4ad1-b3a5-76054cac5d54",
+    "nvidiamanagement-live-temperature.yaml":
+        "3d9a3e33-56d8-45e7-b560-dc0324b768df",
+    "nvidiamanagement-programs.yaml": "97bd3264-1a2b-435a-a4aa-31ebd1d5e7b5",
+    "nvidiamanagement-summary.yaml": "f34610cf-74ad-4bea-8acc-edffa233310c",
+}
 
 
 def yaml_files():
@@ -83,6 +98,57 @@ class Workbench(unittest.TestCase):
     def test_parser_sees_untrusted_columns(self):
         props = {c.get("prop") for p in yaml_files() for c in columns(p)}
         self.assertTrue(UNTRUSTED <= props, UNTRUSTED - props)
+
+
+class Dashboard(unittest.TestCase):
+
+    def widgets(self):
+        found = {}
+        for path in sorted(glob.glob(os.path.join(DASHBOARD, "*.yaml"))):
+            with open(path, encoding="utf-8") as f:
+                found[os.path.basename(path)] = f.read()
+        self.assertTrue(found)
+        return found
+
+    def test_ids_never_change(self):
+        ids = {}
+        for name, text in self.widgets().items():
+            match = re.search(r"^  id: (\S+)$", text, re.M)
+            self.assertTrue(match, name)
+            ids[name] = match.group(1)
+        self.assertEqual(ids, WIDGET_IDS)
+
+    def test_data_source_only(self):
+        # OMV 8.10 reads a widget's data from `dataSource`. A widget has
+        # only that one, not also the old `request` or `store` key.
+        for name, text in self.widgets().items():
+            self.assertEqual(len(re.findall(r"^  dataSource:$", text, re.M)),
+                             1, name)
+            self.assertNotRegex(text, r"(?m)^\s+(request|store):", name)
+
+    def test_live_charts(self):
+        # A live chart has 1 to 4 series and polls no faster than every
+        # 5 seconds; its data call is a read that returns plain numbers.
+        charts = 0
+        for name, text in self.widgets().items():
+            if not re.search(r"^  type: livechart$", text, re.M):
+                continue
+            charts += 1
+            period = re.search(r"^  reloadPeriod: (\d+)$", text, re.M)
+            self.assertTrue(period and int(period.group(1)) >= 5000, name)
+            series = re.findall(r"^      - prop: ", text, re.M)
+            self.assertTrue(1 <= len(series) <= 4, name)
+            self.assertRegex(text, r"(?m)^        method: get\w+$", name)
+        self.assertGreater(charts, 0)
+
+    def test_depends_on_omv_8_10(self):
+        # dataSource and livechart came with openmediavault 8.10.0; cols
+        # would need 8.11.0.
+        with open(os.path.join(ROOT, "debian", "control"),
+                  encoding="utf-8") as f:
+            self.assertIn("openmediavault (>= 8.10.0)", f.read())
+        for name, text in self.widgets().items():
+            self.assertNotRegex(text, r"(?m)^  cols:", name)
 
 
 if __name__ == "__main__":
