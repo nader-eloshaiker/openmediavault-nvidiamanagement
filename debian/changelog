@@ -1,3 +1,10 @@
+openmediavault-nvidiamanagement (8.0.2) stable; urgency=low
+
+  * Live charts of GPU activity and temperature; needs OpenMediaVault 8.10
+    or later.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 02 Jan 2027 10:36:33 +0000
+
 openmediavault-nvidiamanagement (8.0.1) stable; urgency=low
 
   * Translations from omv-extras.
