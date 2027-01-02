@@ -1,0 +1,37 @@
+version: "1.0"
+type: dashboard-widget
+data:
+  id: 3d9a3e33-56d8-45e7-b560-dc0324b768df
+  type: livechart
+  title: _("NVIDIA GPU temperature (live)")
+  description: _("Displays the live temperature of the hottest NVIDIA GPU.")
+  # The daemon reads the GPU every 10 seconds by default (5 at the
+  # least), so a faster poll only repeats the same reading.
+  reloadPeriod: 10000
+  permissions:
+    role:
+      - admin
+  dataSource:
+    kind: datastore
+    proxy:
+      service: NvidiaManagement
+      get:
+        method: getLive
+  livechart:
+    keyProp: gpu
+    subTitle: '{{ gpu }}: {{ name }}'
+    series:
+      - prop: temperature
+        color: "#ff3b30"
+        label: _("Temperature")
+    chart:
+      window: 600
+      min: 0
+      max: 100
+      ticks:
+        value: '{{ value | tofixed(0) }} °C'
+    selection:
+      mode: auto
+      window: 600
+      hysteresis: 1.5
+    selectable: true

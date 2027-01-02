@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Problems in openmediavault itself
-    url: https://github.com/openmediavault/openmediavault/issues
-    about: Notifications settings, the dashboard and the rest of OMV.
-  - name: NVIDIA driver problems
-    url: https://forums.developer.nvidia.com/c/gpu-graphics/linux/148
-    about: Installing the driver, nvidia-smi errors and Xid errors that are not about this plugin.
