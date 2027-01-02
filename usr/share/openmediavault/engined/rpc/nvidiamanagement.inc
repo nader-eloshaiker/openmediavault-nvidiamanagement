@@ -42,6 +42,7 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 		$this->registerMethod("setSettings");
 		$this->registerMethod("getGpus");
 		$this->registerMethod("getGauges");
+		$this->registerMethod("getLive");
 		$this->registerMethod("getOverview");
 		$this->registerMethod("getDetails");
 		$this->registerMethod("getProcesses");
@@ -127,6 +128,37 @@ class OMVRpcServiceNvidiaManagement extends \OMV\Rpc\ServiceAbstract
 			"encoder" => $busy("encoder"),
 			"decoder" => $busy("decoder")
 		];
+	}
+
+	/**
+	 * Dashboard live charts: one row per GPU, {gpu, name, load, memory %,
+	 * encoder, decoder, temperature, power %}, plain numbers or null
+	 * without a reading. gpu ("GPU 0") names the row for the chart's
+	 * selector. Reads only the status file, like getGauges.
+	 */
+	public function getLive($params, $context)
+	{
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		$round = function($value) {
+			return $value === null ? null : round($value, 1);
+		};
+		return array_map(function($gpu) use ($round) {
+			$mem = $gpu['memory'] ?? [];
+			$power = $gpu['power'] ?? [];
+			$temp = $gpu['temperature']['gpu'] ?? null;
+			return [
+				"gpu" => sprintf(gettext("GPU %d"), $gpu['index'] ?? 0),
+				"name" => (string)($gpu['name'] ?? ""),
+				"load" => self::busy($gpu, "gpu")[0],
+				"memory" => $round(self::percent($mem['used'] ?? null,
+					$mem['total'] ?? null)),
+				"encoder" => self::busy($gpu, "encoder")[0],
+				"decoder" => self::busy($gpu, "decoder")[0],
+				"temperature" => is_numeric($temp) ? $temp : null,
+				"power" => $round(self::percent($power['draw'] ?? null,
+					$power['limit'] ?? null))
+			];
+		}, $this->readStatus()['gpus'] ?? []);
 	}
 
 	/**

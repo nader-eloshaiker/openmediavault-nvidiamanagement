@@ -9,15 +9,16 @@ data:
   description: _("Temperature of the first NVIDIA GPU.")
   type: chart
   reloadPeriod: 10000
+  dataSource:
+    kind: request
+    service: NvidiaManagement
+    method: getGauges
   chart:
     type: gauge
     maxHeight: "150px"
     min: 0
     max: 100
     displayValue: true
-    request:
-      service: NvidiaManagement
-      method: getGauges
     label:
       formatter: template
       formatterConfig: "{% if value == value %}{{ value | tofixed(0) }} °C{% else %}No reading{% endif %}"

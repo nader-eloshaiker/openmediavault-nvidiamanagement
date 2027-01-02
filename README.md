@@ -47,7 +47,7 @@ It works with any NVIDIA card the driver supports, in any box, not only QNAP mod
 
 ## Requirements
 
-- openmediavault 8.
+- openmediavault 8.10 or later.
 - An NVIDIA card. For GTX 16, RTX 20 and newer cards, **System › NVIDIA GPU › Driver › Install driver** installs NVIDIA's driver (needs internet access and a restart afterwards). Older cards need a driver installed by hand. A driver you installed yourself also works; the plugin then leaves it alone. Without a card or driver the plugin does no harm: the pages say what is missing.
 
 ## Install

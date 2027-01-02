@@ -33,14 +33,15 @@ This free plugin adds **System › NVIDIA GPU** to the OMV web interface:
 - ✅ **Get an email** when the card gets close to its temperature limit,
   reports an error, stops answering or loses its driver.
 - ✅ **Dashboard widgets** for the same bars, the programs using the GPU,
-  and gauges for load, memory and temperature.
+  gauges for load, memory and temperature, and live charts of the
+  card's activity and temperature.
 
 ![System › NVIDIA GPU › Overview: load, memory, temperature, power, video encoder and decoder, and fan as bars](images/overview.jpg)
 
 ![System › NVIDIA GPU › Programs: each program using the GPU, its container, compose project and GPU memory](images/programs.jpg)
 
 It works with any NVIDIA card the driver supports, in any NAS or PC that
-runs OpenMediaVault 8.
+runs OpenMediaVault 8.10 or later.
 
 ## Install
 
@@ -139,8 +140,9 @@ Every page is for administrators only.
 
 ### Which versions of OpenMediaVault does it work with?
 
-OpenMediaVault 8. It is installed from omv-extras, like any other
-plugin, in **System › Plugins**.
+OpenMediaVault 8.10 or later. It is installed from omv-extras, like any
+other plugin, in **System › Plugins**. On an older 8.x, update
+OpenMediaVault first.
 
 ### Is this plugin made by NVIDIA?
 

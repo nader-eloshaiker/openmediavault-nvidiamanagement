@@ -191,6 +191,7 @@ Input rules for every method: params validated against an `rpc.nvidiamanagement.
 | `getGpus` | none | `[{uuid, index, name, busid}]` | for selectors and tab titles |
 | `getOverview` | none | rows `{gpu, reading, label, level, text, warn}`: one bar per reading and GPU (load, memory, temperature as a share of the card's limit, power as a share of its limit, encoder, decoder, fan) | Overview tab and the summary widget, drawn with the workbench's `progressBar` cell; `warn` turns the temperature bar to the warning colour exactly when a notification would be sent |
 | `getGauges` | none | flat values for the first GPU: `load`, `memory` %, `temperature`, `power` %, `encoder`, `decoder` | dashboard gauges; `null` when no reading |
+| `getLive` | none | rows `{gpu, name, load, memory, encoder, decoder, temperature, power}`, one per GPU; `memory` and `power` in %, `null` when no reading | dashboard live charts; `gpu` ("GPU 0") names the row for the chart's GPU selector |
 | `getDetails` | none | rows `{gpu, group, property, value}`, `value` a `shapeShifter` cell (`progressBar` with text, or `placeholder`) | Details tab: identity, versions, clocks, PCIe link (current and capable, shown like the qnap Expansion tab), power and limits, throttle reasons in words, ECC, compute mode, fan |
 | `getProcesses` | none | rows `{gpu, pid, program, file, container, project, memory, memorybar}` (`memorybar`: the program's share of the GPU memory as a `shapeShifter` bar) | Programs tab and widget; program name length-limited |
 | `getHealth` | none | rows `{check, state, detail}` with `state` in ok/warning/error/info | Health tab (section 4.4) |
@@ -247,6 +248,9 @@ Dashboard widgets (all `permissions.role: [admin]`, IDs new UUIDs that do not cl
 - **NVIDIA GPU** (datatable): the bars of the Overview tab with short labels, from `getOverview`.
 - **GPU load**, **GPU memory**, **GPU temperature** (gauges): from `getGauges`, first GPU; label "No reading" when null, like the qnap gauges. Scale 0 to 100 (a widget's scale is fixed in its YAML, so it cannot follow the card's limit).
 - **NVIDIA GPU programs** (datatable): from `getProcesses`, showing the program file name only (`file`), because the card is narrow.
+- **NVIDIA GPU activity (live)** and **NVIDIA GPU temperature (live)** (live charts): from `getLive`, one chart for the busiest (or hottest) GPU, with a GPU selector when there are several. Activity draws load, memory, encoder and decoder in % over 5 minutes; temperature draws °C over 10 minutes. They poll every 10 s, the daemon's default interval: a faster poll only repeats the same reading.
+
+The widgets take their data from a `dataSource` key and the live charts use the `livechart` type. Both came with openmediavault 8.10.0, so the package depends on `openmediavault (>= 8.10.0)`. Widget IDs never change: the classic UI and Atrium UI store the user's chosen widgets by ID.
 
 Untrusted text (process, container and project names, kernel messages) is shown only in columns with `cellTemplateName: text`, never inside a `cellTemplateConfig` template. A column without a cell template is not plain text on OMV 8: the grid's default cell binds the value as HTML through Angular's sanitizer, which removes scripts but keeps links and images (read in OMV 8.8's workbench bundle). So every column names a cell template, and `tests/test_workbench.py` checks it. The bar texts are built by the RPC from numbers only.
 

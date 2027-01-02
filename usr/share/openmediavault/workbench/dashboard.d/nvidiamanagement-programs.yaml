@@ -9,6 +9,12 @@ data:
   permissions:
     role:
       - admin
+  dataSource:
+    kind: datastore
+    proxy:
+      service: NvidiaManagement
+      get:
+        method: getProcesses
   # Every column names a cell template: a column without one is drawn as
   # HTML. Untrusted text (program, container and project names, kernel
   # messages) uses `text`. tests/test_workbench.py checks this.
@@ -26,8 +32,3 @@ data:
         prop: memory
         cellTemplateName: text
         flexGrow: 1
-    store:
-      proxy:
-        service: NvidiaManagement
-        get:
-          method: getProcesses
